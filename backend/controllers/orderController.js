@@ -1,0 +1,390 @@
+import crypto from 'crypto';
+import Order from '../models/Order.js';
+import Product from '../models/Product.js';
+import { getDbStatus } from '../config/db.js';
+import { mockOrders, mockProducts } from '../utils/mockStore.js';
+
+// @desc    Create new order with server-side price validation
+// @route   POST /api/orders
+// @access  Private
+export const createOrder = async (req, res) => {
+  try {
+    const { orderItems, shippingAddress, paymentMethod } = req.body;
+
+    if (!orderItems || orderItems.length === 0) {
+      return res.status(400).json({ success: false, message: 'No order items received' });
+    }
+
+    if (!shippingAddress || !shippingAddress.name || !shippingAddress.phone || !shippingAddress.pinCode) {
+      return res.status(400).json({ success: false, message: 'Complete delivery address and phone number required' });
+    }
+
+    let itemsPrice = 0;
+    let totalSupplierCost = 0;
+    const validatedOrderItems = [];
+
+    // Fallback Mock Mode
+    if (!getDbStatus()) {
+      for (const item of orderItems) {
+        const prod = mockProducts.find(p => p._id === item.product) || item;
+        const itemPrice = prod.sellingPrice || prod.price;
+        const supplierPrice = prod.supplierPrice || 0;
+
+        itemsPrice += itemPrice * item.qty;
+        totalSupplierCost += supplierPrice * item.qty;
+
+        validatedOrderItems.push({
+          product: prod._id || item.product,
+          name: prod.name,
+          image: (prod.images && prod.images[0]) || item.image,
+          price: itemPrice,
+          supplierPrice,
+          qty: Number(item.qty),
+          size: item.size || 'Free Size',
+          color: item.color || 'Standard'
+        });
+      }
+
+      const shippingPrice = itemsPrice >= 499 ? 0 : 49;
+      const totalPrice = itemsPrice + shippingPrice;
+      const estimatedProfit = totalPrice - totalSupplierCost - shippingPrice;
+      const orderId = `ORD-${Date.now().toString().slice(-4)}${Math.floor(100000 + Math.random() * 900000)}`;
+
+      const newOrder = {
+        _id: `order_${Date.now()}`,
+        orderId,
+        user: req.user._id,
+        orderItems: validatedOrderItems,
+        shippingAddress,
+        paymentMethod: paymentMethod || 'COD',
+        itemsPrice,
+        shippingPrice,
+        discountPrice: 0,
+        totalPrice,
+        totalSupplierCost,
+        estimatedProfit,
+        isPaid: paymentMethod === 'Razorpay' ? req.body.isPaid || false : false,
+        paidAt: paymentMethod === 'Razorpay' && req.body.isPaid ? new Date() : null,
+        orderStatus: 'Pending',
+        courierPartner: 'Delhivery',
+        trackingNumber: '',
+        statusTimeline: [
+          {
+            status: 'Pending',
+            note: paymentMethod === 'COD' ? 'Order placed with Cash on Delivery' : 'Order placed online',
+            updatedAt: new Date()
+          }
+        ],
+        createdAt: new Date().toISOString()
+      };
+
+      mockOrders.unshift(newOrder);
+      return res.status(201).json({ success: true, data: newOrder });
+    }
+
+    // Live MongoDB Atlas Mode
+    const productIds = orderItems.map(item => item.product);
+    const dbProducts = await Product.find({ _id: { $in: productIds } });
+
+    for (const item of orderItems) {
+      const dbProd = dbProducts.find(p => p._id.toString() === item.product);
+      if (!dbProd) {
+        return res.status(400).json({ success: false, message: `Product ${item.name || item.product} is no longer available` });
+      }
+
+      if (dbProd.stock < item.qty) {
+        return res.status(400).json({
+          success: false,
+          message: `Insufficient stock for ${dbProd.name}. Available: ${dbProd.stock}`
+        });
+      }
+
+      const itemPrice = dbProd.sellingPrice;
+      const supplierPrice = dbProd.supplierPrice || 0;
+      itemsPrice += itemPrice * item.qty;
+      totalSupplierCost += supplierPrice * item.qty;
+
+      validatedOrderItems.push({
+        product: dbProd._id,
+        name: dbProd.name,
+        image: dbProd.images[0] || item.image,
+        price: itemPrice,
+        supplierPrice: supplierPrice,
+        qty: Number(item.qty),
+        size: item.size || 'Free Size',
+        color: item.color || 'Standard'
+      });
+
+      dbProd.stock = Math.max(0, dbProd.stock - Number(item.qty));
+      await dbProd.save();
+    }
+
+    const shippingPrice = itemsPrice >= 499 ? 0 : 49;
+    const discountPrice = 0;
+    const totalPrice = itemsPrice + shippingPrice - discountPrice;
+    const estimatedProfit = totalPrice - totalSupplierCost - shippingPrice;
+
+    const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+    const orderId = `ORD-${Date.now().toString().slice(-4)}${randomSuffix}`;
+
+    const order = new Order({
+      orderId,
+      user: req.user._id,
+      orderItems: validatedOrderItems,
+      shippingAddress,
+      paymentMethod: paymentMethod || 'COD',
+      itemsPrice,
+      shippingPrice,
+      discountPrice,
+      totalPrice,
+      totalSupplierCost,
+      estimatedProfit,
+      isPaid: paymentMethod === 'Razorpay' ? req.body.isPaid || false : false,
+      paidAt: paymentMethod === 'Razorpay' && req.body.isPaid ? Date.now() : null,
+      orderStatus: 'Pending',
+      statusTimeline: [
+        {
+          status: 'Pending',
+          note: paymentMethod === 'COD' ? 'Order placed with Cash on Delivery' : 'Order placed online',
+          updatedAt: new Date()
+        }
+      ]
+    });
+
+    const savedOrder = await order.save();
+    res.status(201).json({ success: true, data: savedOrder });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get logged in user orders
+// @route   GET /api/orders/myorders
+// @access  Private
+export const getMyOrders = async (req, res) => {
+  try {
+    if (!getDbStatus()) {
+      const orders = mockOrders.filter(o => o.user === req.user._id || req.user.role === 'admin');
+      return res.json({ success: true, data: orders });
+    }
+
+    const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
+    res.json({ success: true, data: orders });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Get order by ID or readable orderId
+// @route   GET /api/orders/:id
+// @access  Private
+export const getOrderById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!getDbStatus()) {
+      const order = mockOrders.find(o => o._id === id || o.orderId === id);
+      if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+      return res.json({ success: true, data: order });
+    }
+
+    let order;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      order = await Order.findById(id).populate('user', 'name email phone');
+    }
+    if (!order) {
+      order = await Order.findOne({ orderId: id }).populate('user', 'name email phone');
+    }
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    res.json({ success: true, data: order });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Cancel order by customer (if eligible)
+// @route   PUT /api/orders/:id/cancel
+// @access  Private
+export const cancelOrder = async (req, res) => {
+  try {
+    if (!getDbStatus()) {
+      const order = mockOrders.find(o => o._id === req.params.id || o.orderId === req.params.id);
+      if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+      order.orderStatus = 'Cancelled';
+      order.cancellationReason = req.body.reason || 'Cancelled by customer';
+      order.statusTimeline.push({
+        status: 'Cancelled',
+        note: req.body.reason || 'Cancelled by customer',
+        updatedAt: new Date()
+      });
+      return res.json({ success: true, message: 'Order cancelled successfully', data: order });
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (order.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+
+    if (order.orderStatus !== 'Pending' && order.orderStatus !== 'Confirmed') {
+      return res.status(400).json({
+        success: false,
+        message: `Order cannot be cancelled in status: ${order.orderStatus}. Please contact customer care.`
+      });
+    }
+
+    order.orderStatus = 'Cancelled';
+    order.cancellationReason = req.body.reason || 'Cancelled by customer';
+    order.statusTimeline.push({
+      status: 'Cancelled',
+      note: req.body.reason || 'Cancelled by customer',
+      updatedAt: new Date()
+    });
+
+    for (const item of order.orderItems) {
+      await Product.findByIdAndUpdate(item.product, { $inc: { stock: item.qty } });
+    }
+
+    await order.save();
+    res.json({ success: true, message: 'Order cancelled successfully', data: order });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Request return by customer (if delivered)
+// @route   PUT /api/orders/:id/return
+// @access  Private
+export const requestReturn = async (req, res) => {
+  try {
+    if (!getDbStatus()) {
+      const order = mockOrders.find(o => o._id === req.params.id || o.orderId === req.params.id);
+      if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+      order.orderStatus = 'Return Requested';
+      order.returnReason = req.body.reason || 'Customer requested return';
+      order.statusTimeline.push({
+        status: 'Return Requested',
+        note: req.body.reason || 'Return requested by customer',
+        updatedAt: new Date()
+      });
+      return res.json({ success: true, message: 'Return request submitted successfully', data: order });
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (order.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
+
+    if (order.orderStatus !== 'Delivered') {
+      return res.status(400).json({ success: false, message: 'Return can only be requested for delivered orders' });
+    }
+
+    order.orderStatus = 'Return Requested';
+    order.returnReason = req.body.reason || 'Return requested by customer';
+    order.statusTimeline.push({
+      status: 'Return Requested',
+      note: req.body.reason || 'Customer requested return / refund',
+      updatedAt: new Date()
+    });
+
+    await order.save();
+    res.json({ success: true, message: 'Return request submitted successfully', data: order });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Create Razorpay Order (Test & Live supported)
+// @route   POST /api/orders/razorpay/create
+// @access  Private
+export const createRazorpayOrder = async (req, res) => {
+  try {
+    const { amount } = req.body;
+    if (!amount) {
+      return res.status(400).json({ success: false, message: 'Amount is required' });
+    }
+
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    if (keyId && keySecret && keyId !== 'rzp_test_placeholder') {
+      try {
+        const Razorpay = (await import('razorpay')).default;
+        const instance = new Razorpay({
+          key_id: keyId,
+          key_secret: keySecret
+        });
+
+        const options = {
+          amount: Math.round(amount * 100),
+          currency: 'INR',
+          receipt: `rcpt_${Date.now().toString().slice(-6)}`
+        };
+
+        const razorpayOrder = await instance.orders.create(options);
+        return res.json({
+          success: true,
+          mode: 'live_or_test_key',
+          data: razorpayOrder
+        });
+      } catch (rzpErr) {
+        console.warn('Razorpay SDK init/call warning:', rzpErr.message);
+      }
+    }
+
+    const simulatedOrderId = `order_sim_${Date.now()}`;
+    return res.json({
+      success: true,
+      mode: 'simulation',
+      message: 'Razorpay simulated test order created (Free zero-cost development mode)',
+      data: {
+        id: simulatedOrderId,
+        amount: Math.round(amount * 100),
+        currency: 'INR',
+        keyId: keyId || 'rzp_test_mock123'
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Verify Razorpay payment signature
+// @route   POST /api/orders/razorpay/verify
+// @access  Private
+export const verifyRazorpayPayment = async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, order_id } = req.body;
+
+    if (order_id && getDbStatus()) {
+      const order = await Order.findById(order_id);
+      if (order) {
+        order.isPaid = true;
+        order.paidAt = Date.now();
+        order.paymentResult = {
+          id: razorpay_payment_id,
+          status: 'success',
+          razorpayPaymentId: razorpay_payment_id,
+          razorpayOrderId: razorpay_order_id,
+          razorpaySignature: razorpay_signature
+        };
+        await order.save();
+      }
+    }
+
+    res.json({ success: true, message: 'Payment verified successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

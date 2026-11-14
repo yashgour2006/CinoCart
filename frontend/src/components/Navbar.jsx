@@ -1,0 +1,354 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ShoppingBag,
+  Heart,
+  Search,
+  User,
+  Menu,
+  X,
+  Sun,
+  Moon,
+  ShieldCheck,
+  Package,
+  LogOut,
+  ChevronDown,
+  Sparkles
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
+import { useTheme } from '../context/ThemeContext';
+import api from '../services/api';
+import { formatINR } from '../utils/formatters';
+
+const Navbar = () => {
+  const { user, logout, isAdmin } = useAuth();
+  const { cartCount, subtotal } = useCart();
+  const { wishlistCount } = useWishlist();
+  const { darkMode, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const searchRef = useRef(null);
+  const userMenuRef = useRef(null);
+
+  // Close dropdowns on click outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setShowSuggestions(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setUserDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Fetch search suggestions with debounce
+  useEffect(() => {
+    if (searchQuery.trim().length >= 2) {
+      const delayDebounce = setTimeout(async () => {
+        try {
+          const res = await api.get(`/products?keyword=${encodeURIComponent(searchQuery)}&limit=5`);
+          if (res.data?.data?.products) {
+            setSuggestions(res.data.data.products);
+            setShowSuggestions(true);
+          }
+        } catch (e) {
+          // ignore error
+        }
+      }, 300);
+      return () => clearTimeout(delayDebounce);
+    } else {
+      setSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, [searchQuery]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setShowSuggestions(false);
+      navigate(`/products?keyword=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
+
+  return (
+    <header className="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 shadow-sm transition-colors duration-200">
+      {/* Top Promotional Announcement Strip */}
+      <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-rose-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
+        <span>🚚 FREE Delivery on orders above ₹499</span>
+        <span className="hidden sm:inline">•</span>
+        <span className="hidden sm:inline">💸 Cash on Delivery Available Across India</span>
+        <span className="hidden md:inline">•</span>
+        <span className="hidden md:inline">⚡ Extra 10% Off on First Order</span>
+      </div>
+
+      {/* Main Navbar */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-6">
+          
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 flex-shrink-0 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white shadow-md shadow-rose-500/20 group-hover:scale-105 transition-transform">
+              <ShoppingBag className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-2xl font-bold font-heading bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
+                CinoCart
+              </span>
+              <span className="hidden sm:block text-[10px] tracking-widest uppercase font-semibold text-gray-400 dark:text-gray-500 -mt-1">
+                Direct Store
+              </span>
+            </div>
+          </Link>
+
+          {/* Search Bar - Desktop */}
+          <div ref={searchRef} className="hidden md:flex flex-1 max-w-xl relative">
+            <form onSubmit={handleSearchSubmit} className="w-full relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Sarees, Kurtis, Smartwatches, Earbuds..."
+                className="w-full pl-11 pr-24 py-2.5 bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-full text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all"
+              />
+              <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-semibold shadow-sm transition-colors"
+              >
+                Search
+              </button>
+            </form>
+
+            {/* Suggestions Dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 overflow-hidden z-50 animate-in fade-in duration-150">
+                <div className="p-2 text-xs font-medium text-gray-400 dark:text-gray-500 border-b border-gray-100 dark:border-gray-700">
+                  Quick Product Matches
+                </div>
+                {suggestions.map((p) => (
+                  <Link
+                    key={p._id}
+                    to={`/product/${p.slug}`}
+                    onClick={() => setShowSuggestions(false)}
+                    className="flex items-center gap-3 p-2.5 hover:bg-rose-50 dark:hover:bg-gray-700/50 transition-colors"
+                  >
+                    <img
+                      src={p.images[0]}
+                      alt={p.name}
+                      className="w-10 h-10 object-cover rounded-lg border border-gray-100 dark:border-gray-700"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">{p.name}</p>
+                      <p className="text-xs font-bold text-rose-600 dark:text-rose-400">{formatINR(p.sellingPrice)}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Action Icons */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle Theme"
+              className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            >
+              {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+            </button>
+
+            {/* Wishlist */}
+            <Link
+              to="/products"
+              className="p-2 text-gray-600 hover:text-rose-600 dark:text-gray-300 dark:hover:text-rose-400 rounded-full hover:bg-rose-50 dark:hover:bg-gray-800 transition-colors relative"
+              title="Wishlist"
+            >
+              <Heart className="w-5 h-5" />
+              {wishlistCount > 0 && (
+                <span className="absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Shopping Cart */}
+            <Link
+              to="/cart"
+              className="flex items-center gap-2 px-3 py-2 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 rounded-full hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors relative group"
+            >
+              <div className="relative">
+                <ShoppingBag className="w-5 h-5" />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2 bg-rose-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </div>
+              <span className="hidden lg:inline text-xs font-bold text-gray-800 dark:text-gray-200">
+                {subtotal > 0 ? formatINR(subtotal) : 'Cart'}
+              </span>
+            </Link>
+
+            {/* User Account / Admin Menu */}
+            <div ref={userMenuRef} className="relative">
+              {user ? (
+                <div>
+                  <button
+                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                    className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-full hover:border-rose-400 dark:hover:border-rose-500 transition-all text-xs font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    <div className="w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center font-bold">
+                      {user.name?.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="hidden sm:inline max-w-[90px] truncate">{user.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-gray-400" />
+                  </button>
+
+                  {userDropdownOpen && (
+                    <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 py-2 z-50 animate-in fade-in duration-100">
+                      <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                        <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">{user.name}</p>
+                        <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
+                        {isAdmin && (
+                          <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
+                            <ShieldCheck className="w-3 h-3" /> Store Administrator
+                          </span>
+                        )}
+                      </div>
+
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
+                        >
+                          <ShieldCheck className="w-4 h-4" /> Admin Dashboard
+                        </Link>
+                      )}
+
+                      <Link
+                        to="/my-orders"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                      >
+                        <Package className="w-4 h-4 text-gray-400" /> My Orders & Tracking
+                      </Link>
+
+                      <Link
+                        to="/profile"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-xs text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                      >
+                        <User className="w-4 h-4 text-gray-400" /> Profile & Addresses
+                      </Link>
+
+                      <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
+
+                      <button
+                        onClick={() => {
+                          logout();
+                          setUserDropdownOpen(false);
+                          navigate('/');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                      >
+                        <LogOut className="w-4 h-4" /> Sign Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/login"
+                    className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="hidden sm:inline-flex px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-semibold shadow-sm transition-all"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Search input */}
+        <div className="md:hidden pb-3">
+          <form onSubmit={handleSearchSubmit} className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search sarees, gadgets, shoes..."
+              className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+            />
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          </form>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 px-4 py-3 space-y-2 animate-in slide-in-from-top duration-200">
+          <Link
+            to="/products"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-rose-600"
+          >
+            All Products & Categories
+          </Link>
+          <Link
+            to="/products?trending=true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-rose-600"
+          >
+            🔥 Trending Deals
+          </Link>
+          <Link
+            to="/products?bestSeller=true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-rose-600"
+          >
+            ⭐ Best Sellers
+          </Link>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block py-2 text-sm font-bold text-purple-600 hover:text-purple-700"
+            >
+              🛡️ Admin Dashboard
+            </Link>
+          )}
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Navbar;

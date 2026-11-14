@@ -1,0 +1,648 @@
+import React, { useState } from 'react';
+import {
+  X,
+  Upload,
+  Link as LinkIcon,
+  PlusCircle,
+  FileSpreadsheet,
+  Calculator,
+  CheckCircle2,
+  AlertCircle,
+  Image,
+  ArrowRight
+} from 'lucide-react';
+import api from '../services/api';
+import { formatINR } from '../utils/formatters';
+
+const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
+  const [activeTab, setActiveTab] = useState('manual'); // 'manual', 'csv', 'assistant'
+
+  // Method 1: Manual Form State
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    category: 'Ethnic Wear',
+    imageUrls: '',
+    supplierPrice: '',
+    sellingPrice: '',
+    mrp: '',
+    sourceUrl: '',
+    sku: '',
+    stock: 50,
+    sizes: 'Free Size',
+    colors: 'Standard',
+    shippingCharge: 0,
+    isTrending: false,
+    isBestSeller: false
+  });
+
+  // Local Image Uploads
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  // Method 2: CSV Import State
+  const [csvFile, setCsvFile] = useState(null);
+  const [csvResult, setCsvResult] = useState(null);
+
+  // Method 3: Source URL Assistant State
+  const [assistantUrl, setAssistantUrl] = useState('');
+  const [assistantSupplierPrice, setAssistantSupplierPrice] = useState('');
+  const [assistantTargetMargin, setAssistantTargetMargin] = useState(40);
+  const [assistantResult, setAssistantResult] = useState(null);
+
+  // UI / Status state
+  const [submitting, setSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(null);
+
+  if (!isOpen) return null;
+
+  // Real-time profit calculator for manual method
+  const selling = Number(formData.sellingPrice) || 0;
+  const supplier = Number(formData.supplierPrice) || 0;
+  const shipping = Number(formData.shippingCharge) || 0;
+  const calculatedProfit = selling - supplier - shipping;
+  const marginPercentage = selling > 0 ? Math.round((calculatedProfit / selling) * 100) : 0;
+
+  // Handle local image file upload
+  const handleImageFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    const data = new FormData();
+    data.append('image', file);
+
+    try {
+      const res = await api.post('/upload', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data?.success && res.data.url) {
+        setFormData(prev => ({
+          ...prev,
+          imageUrls: prev.imageUrls ? `${prev.imageUrls}\n${res.data.url}` : res.data.url
+        }));
+      }
+    } catch (err) {
+      // If error uploading, fallback to local object URL or sample placeholder
+      const localUrl = URL.createObjectURL(file);
+      setFormData(prev => ({
+        ...prev,
+        imageUrls: prev.imageUrls ? `${prev.imageUrls}\n${localUrl}` : localUrl
+      }));
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  // Handle Manual Product Submit
+  const handleManualSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setStatusMessage(null);
+
+    const imagesArray = formData.imageUrls
+      .split('\n')
+      .map((url) => url.trim())
+      .filter(Boolean);
+
+    if (imagesArray.length === 0) {
+      imagesArray.push('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80');
+    }
+
+    try {
+      const payload = {
+        name: formData.name,
+        description: formData.description,
+        category: formData.category,
+        images: imagesArray,
+        supplierPrice: Number(formData.supplierPrice) || 0,
+        sellingPrice: Number(formData.sellingPrice),
+        mrp: Number(formData.mrp) || Math.round(Number(formData.sellingPrice) * 1.5),
+        shippingCharge: Number(formData.shippingCharge) || 0,
+        meeshoUrl: formData.sourceUrl, // internal property mapped safely
+        sku: formData.sku,
+        stock: Number(formData.stock) || 50,
+        sizes: formData.sizes.split(',').map((s) => s.trim()).filter(Boolean),
+        colors: formData.colors.split(',').map((c) => c.trim()).filter(Boolean),
+        isTrending: formData.isTrending,
+        isBestSeller: formData.isBestSeller
+      };
+
+      const res = await api.post('/products', payload);
+      if (res.data.success) {
+        setStatusMessage({ type: 'success', text: 'Product created and listed in store successfully!' });
+        onProductCreated && onProductCreated(res.data.data);
+        setTimeout(() => {
+          onClose();
+        }, 1500);
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Failed to save product. Please verify fields.'
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle CSV Upload
+  const handleCsvUpload = async (e) => {
+    e.preventDefault();
+    if (!csvFile) return;
+
+    setSubmitting(true);
+    setStatusMessage(null);
+    const data = new FormData();
+    data.append('file', csvFile);
+
+    try {
+      const res = await api.post('/admin/products/import-csv', data, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data.success) {
+        setCsvResult(res.data);
+        setStatusMessage({
+          type: 'success',
+          text: `Success: ${res.data.importedCount} products imported!`
+        });
+        onProductCreated && onProductCreated();
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'CSV import failed.'
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle URL Assistant Lookup
+  const handleAssistantAnalyze = async (e) => {
+    e.preventDefault();
+    if (!assistantUrl) return;
+
+    setSubmitting(true);
+    setStatusMessage(null);
+
+    try {
+      const res = await api.post('/admin/products/meesho-assistant', {
+        url: assistantUrl,
+        supplierPrice: Number(assistantSupplierPrice) || 0,
+        targetProfitPercent: Number(assistantTargetMargin) || 40
+      });
+
+      if (res.data.success) {
+        setAssistantResult(res.data.data);
+        setFormData((prev) => ({
+          ...prev,
+          name: res.data.data.suggestedTitle || prev.name,
+          supplierPrice: res.data.data.supplierPrice || prev.supplierPrice,
+          sellingPrice: res.data.data.recommendedSellingPrice || prev.sellingPrice,
+          sourceUrl: assistantUrl,
+          mrp: Math.round(res.data.data.recommendedSellingPrice * 1.5)
+        }));
+      }
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        text: err.response?.data?.message || 'Assistant error.'
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-white dark:bg-gray-900 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-gray-100 dark:border-gray-800 animate-in fade-in zoom-in-95 duration-200">
+        
+        {/* Header */}
+        <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white flex items-center gap-2">
+              <PlusCircle className="w-5 h-5 text-rose-600" />
+              Add Product to CinoCart Catalog
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              Enter product details manually, upload images, or optionally use product URL.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Method Tabs */}
+        <div className="flex border-b border-gray-100 dark:border-gray-800 px-6 bg-gray-50/50 dark:bg-gray-800/40">
+          <button
+            onClick={() => setActiveTab('manual')}
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+              activeTab === 'manual'
+                ? 'border-rose-600 text-rose-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            <Calculator className="w-4 h-4" />
+            Manual Product Entry
+          </button>
+
+          <button
+            onClick={() => setActiveTab('assistant')}
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+              activeTab === 'assistant'
+                ? 'border-rose-600 text-rose-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            <LinkIcon className="w-4 h-4" />
+            Product URL Assistant (Optional)
+          </button>
+
+          <button
+            onClick={() => setActiveTab('csv')}
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
+              activeTab === 'csv'
+                ? 'border-rose-600 text-rose-600'
+                : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            CSV Bulk Import
+          </button>
+        </div>
+
+        {/* Status Alert Banner */}
+        {statusMessage && (
+          <div
+            className={`mx-6 mt-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+              statusMessage.type === 'success'
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
+            }`}
+          >
+            {statusMessage.type === 'success' ? (
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            )}
+            <span>{statusMessage.text}</span>
+          </div>
+        )}
+
+        {/* Tab 1: Manual Entry Form */}
+        {activeTab === 'manual' && (
+          <form onSubmit={handleManualSubmit} className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Product Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g. Cotton Solid Casual Shirt"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Category *
+                </label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                >
+                  <option value="Ethnic Wear">Ethnic Wear</option>
+                  <option value="Western Wear">Western Wear</option>
+                  <option value="Men's Fashion">Men's Fashion</option>
+                  <option value="Electronics & Gadgets">Electronics & Gadgets</option>
+                  <option value="Home & Kitchen">Home & Kitchen</option>
+                  <option value="Jewellery & Accessories">Jewellery & Accessories</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Product Source Link (Optional)
+                </label>
+                <input
+                  type="url"
+                  value={formData.sourceUrl}
+                  onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
+                  placeholder="https://example.com/product/..."
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              {/* Price & Margin Calculator Box */}
+              <div className="sm:col-span-2 p-4 bg-rose-50/50 dark:bg-rose-950/20 rounded-2xl border border-rose-100 dark:border-rose-900/40 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-rose-900 dark:text-rose-200 flex items-center gap-1.5">
+                    <Calculator className="w-4 h-4 text-rose-600" /> Price & Profit Margin Calculator
+                  </span>
+                  <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                    Est. Profit: +{formatINR(calculatedProfit)} ({marginPercentage}%)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                      Purchase Cost (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={formData.supplierPrice}
+                      onChange={(e) => setFormData({ ...formData, supplierPrice: e.target.value })}
+                      placeholder="e.g. 299"
+                      className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                      Selling Price (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="1"
+                      value={formData.sellingPrice}
+                      onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value })}
+                      placeholder="e.g. 599"
+                      className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 font-bold text-rose-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                      Strikethrough MRP (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={formData.mrp}
+                      onChange={(e) => setFormData({ ...formData, mrp: e.target.value })}
+                      placeholder="e.g. 1499"
+                      className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Product Images (Upload file or paste image URLs) */}
+              <div className="sm:col-span-2 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                    Product Pictures (Upload file or enter URLs)
+                  </label>
+                  <label className="cursor-pointer text-xs font-bold text-rose-600 hover:underline flex items-center gap-1">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingImage ? 'Uploading...' : 'Choose File to Upload'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <textarea
+                  rows="2"
+                  value={formData.imageUrls}
+                  onChange={(e) => setFormData({ ...formData, imageUrls: e.target.value })}
+                  placeholder="Paste image URLs here (one URL per line) or use the upload button above"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Product Description *
+                </label>
+                <textarea
+                  rows="3"
+                  required
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Detailed product features, material, fitting, dimensions..."
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Sizes (Comma separated)
+                </label>
+                <input
+                  type="text"
+                  value={formData.sizes}
+                  onChange={(e) => setFormData({ ...formData, sizes: e.target.value })}
+                  placeholder="S, M, L, XL or Free Size"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Colors (Comma separated)
+                </label>
+                <input
+                  type="text"
+                  value={formData.colors}
+                  onChange={(e) => setFormData({ ...formData, colors: e.target.value })}
+                  placeholder="Red, Blue, Black"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                />
+              </div>
+
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isTrending}
+                    onChange={(e) => setFormData({ ...formData, isTrending: e.target.checked })}
+                    className="rounded text-rose-600 focus:ring-rose-500"
+                  />
+                  Mark as Trending
+                </label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isBestSeller}
+                    onChange={(e) => setFormData({ ...formData, isBestSeller: e.target.checked })}
+                    className="rounded text-rose-600 focus:ring-rose-500"
+                  />
+                  Best Seller
+                </label>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 rounded-xl"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-6 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+              >
+                {submitting ? 'Publishing...' : 'Publish Product to Store'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Tab 2: URL Assistant (Optional) */}
+        {activeTab === 'assistant' && (
+          <div className="p-6 space-y-5">
+            <div className="p-4 bg-amber-50 dark:bg-amber-950/30 rounded-2xl border border-amber-200/60 dark:border-amber-900/40 text-xs text-amber-800 dark:text-amber-200">
+              <span className="font-bold">Product URL Assistant:</span> Paste any product web link below. The assistant parses the title slug and computes your recommended selling price and profit margin. You can then review and publish in 1-click!
+            </div>
+
+            <form onSubmit={handleAssistantAnalyze} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                  Product URL *
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={assistantUrl}
+                  onChange={(e) => setAssistantUrl(e.target.value)}
+                  placeholder="https://example.com/item/p/12345"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                    Cost Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={assistantSupplierPrice}
+                    onChange={(e) => setAssistantSupplierPrice(e.target.value)}
+                    placeholder="e.g. 290"
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                    Target Margin (% Profit)
+                  </label>
+                  <input
+                    type="number"
+                    min="10"
+                    max="300"
+                    value={assistantTargetMargin}
+                    onChange={(e) => setAssistantTargetMargin(e.target.value)}
+                    placeholder="40"
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+              >
+                {submitting ? 'Analyzing...' : 'Calculate Margin & Autofill'}
+              </button>
+            </form>
+
+            {assistantResult && (
+              <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-emerald-900 dark:text-emerald-200">
+                    Recommended Selling Price: {formatINR(assistantResult.recommendedSellingPrice)}
+                  </span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    Net Profit: +{formatINR(assistantResult.estimatedProfit)} ({assistantResult.profitMarginPercent}%)
+                  </span>
+                </div>
+                <p className="text-gray-600 dark:text-gray-300 text-[11px]">
+                  Values filled into Manual Form. Click below to review!
+                </p>
+                <button
+                  onClick={() => setActiveTab('manual')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700"
+                >
+                  <span>Review in Manual Form</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Tab 3: CSV Bulk Import */}
+        {activeTab === 'csv' && (
+          <div className="p-6 space-y-4">
+            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 space-y-2">
+              <p className="font-bold text-gray-900 dark:text-white">CSV Column Requirements:</p>
+              <p className="font-mono text-[11px] bg-white dark:bg-gray-900 p-2 rounded-lg border border-gray-200 dark:border-gray-700">
+                name, selling_price, supplier_price, category, description, image, sizes, colors
+              </p>
+            </div>
+
+            <form onSubmit={handleCsvUpload} className="space-y-4">
+              <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-rose-500 transition-colors">
+                <input
+                  type="file"
+                  accept=".csv"
+                  required
+                  onChange={(e) => setCsvFile(e.target.files[0])}
+                  className="hidden"
+                  id="csv-file-input"
+                />
+                <label htmlFor="csv-file-input" className="cursor-pointer block space-y-2">
+                  <Upload className="w-8 h-8 text-rose-500 mx-auto" />
+                  <span className="text-xs font-bold text-gray-800 dark:text-gray-200 block">
+                    {csvFile ? csvFile.name : 'Click to select CSV File'}
+                  </span>
+                  <span className="text-[10px] text-gray-400 block">
+                    Supported format: .csv (up to 10MB)
+                  </span>
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!csvFile || submitting}
+                className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+              >
+                {submitting ? 'Importing Products into Database...' : 'Upload & Import Products'}
+              </button>
+            </form>
+
+            {csvResult && (
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-xs text-emerald-800 dark:text-emerald-300">
+                <p className="font-bold">Import Complete: {csvResult.importedCount} products added.</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ProductImportModal;

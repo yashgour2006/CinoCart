@@ -1,0 +1,541 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import {
+  MapPin,
+  CreditCard,
+  Truck,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  Plus,
+  ArrowRight,
+  Phone,
+  Lock,
+  ChevronLeft
+} from 'lucide-react';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
+import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } from '../utils/formatters';
+
+const CheckoutPage = () => {
+  const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
+  const { user, addAddress } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect if cart empty
+  useEffect(() => {
+    if (cartItems.length === 0) {
+      navigate('/cart');
+    }
+  }, [cartItems, navigate]);
+
+  // Selected Address State
+  const [selectedAddressIndex, setSelectedAddressIndex] = useState(0);
+  const [showNewAddressForm, setShowNewAddressForm] = useState(false);
+
+  // New Address Form Data
+  const [addressData, setAddressData] = useState({
+    name: user?.name || '',
+    phone: user?.phone || '',
+    houseNumber: '',
+    street: '',
+    landmark: '',
+    city: '',
+    state: 'Karnataka',
+    pinCode: '',
+    isDefault: true
+  });
+
+  // Payment Method: 'COD' or 'Razorpay'
+  const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Pre-fill user data
+  useEffect(() => {
+    if (user?.addresses && user.addresses.length > 0) {
+      const defaultIdx = user.addresses.findIndex((a) => a.isDefault);
+      setSelectedAddressIndex(defaultIdx > -1 ? defaultIdx : 0);
+      setShowNewAddressForm(false);
+    } else {
+      setShowNewAddressForm(true);
+    }
+  }, [user]);
+
+  // Handle Save New Address
+  const handleSaveAddress = async (e) => {
+    e.preventDefault();
+    if (!isValidIndianPhone(addressData.phone)) {
+      setErrorMessage('Please enter a valid 10-digit Indian mobile number');
+      return;
+    }
+    if (!isValidPIN(addressData.pinCode)) {
+      setErrorMessage('Please enter a valid 6-digit Indian PIN code');
+      return;
+    }
+
+    if (user) {
+      const res = await addAddress(addressData);
+      if (res.success) {
+        setShowNewAddressForm(false);
+        setErrorMessage('');
+      } else {
+        setErrorMessage(res.message);
+      }
+    } else {
+      // Guest address
+      setShowNewAddressForm(false);
+    }
+  };
+
+  // Handle Place Order
+  const handlePlaceOrder = async () => {
+    setLoading(true);
+    setErrorMessage('');
+
+    // If not logged in, prompt user to sign in
+    if (!user) {
+      navigate('/login?redirect=checkout');
+      return;
+    }
+
+    let shippingAddress = null;
+    if (user.addresses && user.addresses.length > 0 && !showNewAddressForm) {
+      shippingAddress = user.addresses[selectedAddressIndex];
+    } else {
+      if (!addressData.name || !addressData.phone || !addressData.houseNumber || !addressData.street || !addressData.city || !addressData.pinCode) {
+        setErrorMessage('Please complete your delivery address before placing order');
+        setLoading(false);
+        return;
+      }
+      shippingAddress = addressData;
+    }
+
+    if (!isValidIndianPhone(shippingAddress.phone)) {
+      setErrorMessage('A valid 10-digit phone number is required for courier delivery updates');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      // 1. If Cash on Delivery
+      if (paymentMethod === 'COD') {
+        const orderPayload = {
+          orderItems: cartItems.map((item) => ({
+            product: item.product,
+            name: item.name,
+            image: item.image,
+            price: item.price,
+            qty: item.qty,
+            size: item.size,
+            color: item.color
+          })),
+          shippingAddress,
+          paymentMethod: 'COD'
+        };
+
+        const res = await api.post('/orders', orderPayload);
+        if (res.data?.success) {
+          const placedOrder = res.data.data;
+          clearCart();
+          navigate(`/order-success/${placedOrder.orderId || placedOrder._id}`);
+        }
+      }
+      // 2. If Razorpay Online Payment
+      else if (paymentMethod === 'Razorpay') {
+        // Create backend Razorpay order
+        const rzpRes = await api.post('/orders/razorpay/create', { amount: totalAmount });
+        if (!rzpRes.data?.success) {
+          throw new Error('Failed to create Razorpay checkout session');
+        }
+
+        // Create standard order in system
+        const orderPayload = {
+          orderItems: cartItems.map((item) => ({
+            product: item.product,
+            name: item.name,
+            image: item.image,
+            price: item.price,
+            qty: item.qty,
+            size: item.size,
+            color: item.color
+          })),
+          shippingAddress,
+          paymentMethod: 'Razorpay',
+          isPaid: true
+        };
+
+        const res = await api.post('/orders', orderPayload);
+        if (res.data?.success) {
+          const placedOrder = res.data.data;
+
+          // Verify payment on backend
+          await api.post('/orders/razorpay/verify', {
+            order_id: placedOrder._id,
+            razorpay_order_id: rzpRes.data.data.id,
+            razorpay_payment_id: `pay_sim_${Date.now()}`,
+            razorpay_signature: 'simulated_valid_signature'
+          });
+
+          clearCart();
+          navigate(`/order-success/${placedOrder.orderId || placedOrder._id}`);
+        }
+      }
+    } catch (err) {
+      setErrorMessage(err.response?.data?.message || err.message || 'Error processing order');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const currentAddress = user?.addresses?.[selectedAddressIndex] || addressData;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      
+      {/* Checkout Steps Header */}
+      <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold font-heading text-gray-900 dark:text-white flex items-center gap-2">
+            <Lock className="w-5 h-5 text-emerald-600" />
+            Secure Indian Checkout
+          </h1>
+          <p className="text-xs text-gray-500">Fast delivery across all Indian PIN codes with 100% Cash on Delivery</p>
+        </div>
+        <Link to="/cart" className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+          <ChevronLeft className="w-4 h-4" /> Back to Cart
+        </Link>
+      </div>
+
+      {/* Error Banner */}
+      {errorMessage && (
+        <div className="p-3 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        {/* Left Form: Delivery Address & Payment Method */}
+        <div className="lg:col-span-2 space-y-6">
+          
+          {/* STEP 1: Delivery Address */}
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-rose-600" /> 1. Delivery Address
+              </h2>
+              {user?.addresses?.length > 0 && !showNewAddressForm && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewAddressForm(true)}
+                  className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add New Address
+                </button>
+              )}
+            </div>
+
+            {/* Existing Saved Addresses */}
+            {user?.addresses?.length > 0 && !showNewAddressForm ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {user.addresses.map((addr, idx) => (
+                  <div
+                    key={addr._id || idx}
+                    onClick={() => setSelectedAddressIndex(idx)}
+                    className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
+                      selectedAddressIndex === idx
+                        ? 'border-rose-600 bg-rose-50/40 dark:bg-rose-950/20'
+                        : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-bold text-gray-900 dark:text-white">{addr.name}</span>
+                      {selectedAddressIndex === idx && (
+                        <CheckCircle2 className="w-4 h-4 text-rose-600" />
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300">
+                      {addr.houseNumber}, {addr.street}
+                    </p>
+                    {addr.landmark && <p className="text-[11px] text-gray-400">Near: {addr.landmark}</p>}
+                    <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-1">
+                      {addr.city}, {addr.state} - {addr.pinCode}
+                    </p>
+                    <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
+                      <Phone className="w-3 h-3" /> {addr.phone}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              /* New Address Form */
+              <form onSubmit={handleSaveAddress} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={addressData.name}
+                      onChange={(e) => setAddressData({ ...addressData, name: e.target.value })}
+                      placeholder="e.g. Rahul Sharma"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      10-Digit Mobile Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      maxLength="10"
+                      value={addressData.phone}
+                      onChange={(e) => setAddressData({ ...addressData, phone: e.target.value.replace(/\D/g, '') })}
+                      placeholder="e.g. 9876543210"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      House / Flat / Building No. *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={addressData.houseNumber}
+                      onChange={(e) => setAddressData({ ...addressData, houseNumber: e.target.value })}
+                      placeholder="e.g. Flat 302, Sai Vihar"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      Street / Area / Colony *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={addressData.street}
+                      onChange={(e) => setAddressData({ ...addressData, street: e.target.value })}
+                      placeholder="e.g. 100ft Road, Indiranagar"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      Landmark (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={addressData.landmark}
+                      onChange={(e) => setAddressData({ ...addressData, landmark: e.target.value })}
+                      placeholder="e.g. Near Metro Station / Temple"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      City *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={addressData.city}
+                      onChange={(e) => setAddressData({ ...addressData, city: e.target.value })}
+                      placeholder="e.g. Bengaluru"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      State *
+                    </label>
+                    <select
+                      value={addressData.state}
+                      onChange={(e) => setAddressData({ ...addressData, state: e.target.value })}
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    >
+                      {['Andhra Pradesh', 'Delhi', 'Gujarat', 'Karnataka', 'Maharashtra', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'West Bengal'].map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
+                      6-Digit PIN Code *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength="6"
+                      value={addressData.pinCode}
+                      onChange={(e) => setAddressData({ ...addressData, pinCode: e.target.value.replace(/\D/g, '') })}
+                      placeholder="e.g. 560038"
+                      className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    />
+                  </div>
+                </div>
+
+                {user?.addresses?.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewAddressForm(false)}
+                    className="text-xs text-gray-500 hover:underline mr-4"
+                  >
+                    Cancel
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold shadow-sm"
+                >
+                  Save Address & Proceed
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* STEP 2: Payment Options */}
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-rose-600" /> 2. Payment Method
+            </h2>
+
+            {/* Option 1: Cash on Delivery (COD) - Recommended */}
+            <div
+              onClick={() => setPaymentMethod('COD')}
+              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
+                paymentMethod === 'COD'
+                  ? 'border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/20'
+                  : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <div className="w-5 h-5 rounded-full border-2 border-emerald-600 flex items-center justify-center mt-0.5 flex-shrink-0">
+                {paymentMethod === 'COD' && <div className="w-2.5 h-2.5 bg-emerald-600 rounded-full" />}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white">Cash on Delivery (COD)</span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                    Recommended
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Pay cash or UPI directly to the courier agent when your package arrives at your doorstep.
+                </p>
+              </div>
+            </div>
+
+            {/* Option 2: Razorpay Online Payment */}
+            <div
+              onClick={() => setPaymentMethod('Razorpay')}
+              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
+                paymentMethod === 'Razorpay'
+                  ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20'
+                  : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <div className="w-5 h-5 rounded-full border-2 border-purple-600 flex items-center justify-center mt-0.5 flex-shrink-0">
+                {paymentMethod === 'Razorpay' && <div className="w-2.5 h-2.5 bg-purple-600 rounded-full" />}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white">Online Payment (UPI, Cards, Netbanking)</span>
+                  <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                    Instant Confirmation
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Pay securely via Razorpay test/live gateway.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Summary: Order Items & Place Order Button */}
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">
+              Order Items ({cartItems.length})
+            </h3>
+
+            {/* Item Thumbnails Preview */}
+            <div className="space-y-3 max-h-48 overflow-y-auto pr-1">
+              {cartItems.map((item, idx) => (
+                <div key={idx} className="flex items-center gap-3 text-xs">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-12 h-12 object-cover rounded-lg border border-gray-100 dark:border-gray-700 flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">{item.name}</p>
+                    <p className="text-[11px] text-gray-400">
+                      Qty: {item.qty} • {item.size}
+                    </p>
+                  </div>
+                  <span className="font-bold text-gray-900 dark:text-white">
+                    {formatINR(item.price * item.qty)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-gray-100 dark:border-gray-700 pt-3 space-y-2 text-xs">
+              <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                <span>Subtotal</span>
+                <span>{formatINR(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                <span>Delivery</span>
+                <span>{shippingCharge === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingCharge)}</span>
+              </div>
+              <div className="border-t border-gray-100 dark:border-gray-700 pt-2 flex justify-between text-sm font-black text-gray-900 dark:text-white">
+                <span>Total Amount</span>
+                <span>{formatINR(totalAmount)}</span>
+              </div>
+            </div>
+
+            <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
+              <p className="flex items-center gap-1 font-semibold text-gray-800 dark:text-gray-200">
+                <Truck className="w-3.5 h-3.5 text-rose-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
+              </p>
+              <p>Safe contactless delivery to your verified address.</p>
+            </div>
+
+            <button
+              onClick={handlePlaceOrder}
+              disabled={loading}
+              className="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            >
+              {loading ? (
+                <span>Placing Your Order...</span>
+              ) : (
+                <>
+                  <span>Confirm Order ({paymentMethod === 'COD' ? 'Cash on Delivery' : 'Pay Online'})</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CheckoutPage;

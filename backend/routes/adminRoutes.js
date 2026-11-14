@@ -1,0 +1,29 @@
+import express from 'express';
+import {
+  getDashboardStats,
+  getAnalyticsCharts,
+  getAllOrders,
+  updateOrderStatus,
+  getAllCustomers,
+  importProductsCSV,
+  meeshoUrlAssistant
+} from '../controllers/adminController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
+import { uploadCSV } from '../middleware/uploadMiddleware.js';
+
+const router = express.Router();
+
+// All routes here are protected and admin only
+router.use(protect, admin);
+
+router.get('/dashboard/stats', getDashboardStats);
+router.get('/analytics', getAnalyticsCharts);
+router.get('/orders', getAllOrders);
+router.put('/orders/:id/status', updateOrderStatus);
+router.get('/customers', getAllCustomers);
+
+// Meesho dropshipping import assistants
+router.post('/products/import-csv', uploadCSV.single('file'), importProductsCSV);
+router.post('/products/meesho-assistant', meeshoUrlAssistant);
+
+export default router;

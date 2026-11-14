@@ -1,0 +1,22 @@
+{
+  "name": "meesho-dropship-platform",
+  "version": "1.0.0",
+  "description": "Complete Indian Meesho Dropshipping E-Commerce Website",
+  "scripts": {
+    "start:backend": "cd backend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "start:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "seed": "cd backend && npm run seed"
+  },
+  "keywords": [
+    "dropshipping",
+    "meesho",
+    "ecommerce",
+    "react",
+    "express",
+    "mongodb"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

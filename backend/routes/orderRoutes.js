@@ -1,0 +1,29 @@
+import express from 'express';
+import {
+  createOrder,
+  getMyOrders,
+  getOrderById,
+  cancelOrder,
+  requestReturn,
+  createRazorpayOrder,
+  verifyRazorpayPayment
+} from '../controllers/orderController.js';
+import { protect } from '../middleware/authMiddleware.js';
+
+const router = express.Router();
+
+router.route('/')
+  .post(protect, createOrder);
+
+router.get('/myorders', protect, getMyOrders);
+
+router.post('/razorpay/create', protect, createRazorpayOrder);
+router.post('/razorpay/verify', protect, verifyRazorpayPayment);
+
+router.route('/:id')
+  .get(protect, getOrderById);
+
+router.put('/:id/cancel', protect, cancelOrder);
+router.put('/:id/return', protect, requestReturn);
+
+export default router;
