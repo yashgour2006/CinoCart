@@ -18,12 +18,12 @@ import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 // Load environment variables
 dotenv.config();
 
-// Connect to MongoDB
+// Connect to MongoDB (optional – app works with mock data if DB is unavailable)
 connectDB();
 
 const app = express();
 
-// Security Headers (configured to allow cross-origin resource sharing & images)
+// Security Headers
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' }
@@ -35,7 +35,7 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Rate Limiting (General protection: 200 requests per 15 minutes per IP)
+// Rate Limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 300,
@@ -49,17 +49,17 @@ app.use('/api', limiter);
 const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5173',
+  'http://localhost:8080',
   process.env.FRONTEND_URL
 ].filter(Boolean);
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (e.g. mobile apps, curl, postman)
       if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
         callback(null, true);
       } else {
-        callback(null, true); // Permissive in dev/staging to avoid deployment hurdles
+        callback(null, true);
       }
     },
     credentials: true
@@ -74,7 +74,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 const __dirname = path.resolve();
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Health check endpoint for Render / Uptime monitors
+// Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -82,16 +82,6 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     dbConnected: getDbStatus(),
     environment: process.env.NODE_ENV || 'development'
-  });
-});
-
-// Root welcome route
-app.get('/', (req, res) => {
-  res.json({
-    message: '🚀 Meesho Dropshipping Store REST API is running!',
-    version: '1.0.0',
-    documentation: '/api/health',
-    adminSeedNote: 'Default Admin: admin@dropship.com / Admin@12345'
   });
 });
 
@@ -103,18 +93,30 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 
+// Serve built React UI (frontend/dist)
+const buildPath = path.join(__dirname, 'frontend', 'dist');
+app.use(express.static(buildPath));
+
+// Any non-API route returns the SPA index.html
+app.get('*', (req, res) => {
+  res.sendFile(path.join(buildPath, 'index.html'));
+});
+
 // Error Middlewares
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8080;
 const server = app.listen(PORT, () => {
-  console.log(`🚀 Dropshipping Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`);
+  console.log(`🚀 CinoCart Server running on http://localhost:${PORT}`);
+  if (!getDbStatus()) {
+    console.log(`ℹ️  Running in MOCK DATA mode (no MongoDB connected)`);
+  }
 });
 
 // Handle unhandled promise rejections cleanly
 process.on('unhandledRejection', (err) => {
-  console.error(`Unhandled Rejection Error: ${err.message}`);
+  console.error(`Unhandled Rejection: ${err.message}`);
 });
 
 export default app;
