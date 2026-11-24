@@ -111,8 +111,8 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 8080;
-const server = app.listen(PORT, () => {
-  console.log(`🚀 CinoCart Server running on http://localhost:${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 CinoCart Server running on http://0.0.0.0:${PORT}`);
   if (!getDbStatus()) {
     console.log(`ℹ️  Running in MOCK DATA mode (no MongoDB connected)`);
   }
