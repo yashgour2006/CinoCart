@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import path from 'path';
+import fs from 'fs';
 import rateLimit from 'express-rate-limit';
 
 import connectDB, { getDbStatus } from './config/db.js';
@@ -17,6 +18,7 @@ import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 // Load environment variables
 dotenv.config();
+dotenv.config({ path: './backend/.env' });
 
 // Connect to MongoDB (optional – app works with mock data if DB is unavailable)
 connectDB();
@@ -94,7 +96,9 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 
 // Serve built React UI (frontend/dist)
-const buildPath = path.join(__dirname, 'frontend', 'dist');
+const buildPath = fs.existsSync(path.resolve('frontend/dist'))
+  ? path.resolve('frontend/dist')
+  : path.resolve('..', 'frontend', 'dist');
 app.use(express.static(buildPath));
 
 // Any non-API route returns the SPA index.html

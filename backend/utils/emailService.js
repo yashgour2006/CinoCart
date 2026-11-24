@@ -1,0 +1,177 @@
+import nodemailer from 'nodemailer';
+
+/**
+ * Create reusable Nodemailer transporter using Gmail SMTP
+ */
+const getTransporter = () => {
+  const emailUser = process.env.EMAIL_USER;
+  const emailPass = process.env.EMAIL_PASS;
+
+  if (!emailUser || !emailPass) {
+    return null;
+  }
+
+  return nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: emailUser,
+      pass: emailPass
+    }
+  });
+};
+
+/**
+ * Format currency in Indian Rupees
+ */
+const formatINR = (val) => `₹${Number(val || 0).toLocaleString('en-IN')}`;
+
+/**
+ * Send an Order Confirmation Email to the customer
+ */
+export const sendOrderConfirmationEmail = async (order, recipientEmail) => {
+  try {
+    const transporter = getTransporter();
+
+    if (!transporter) {
+      console.log('ℹ️ [EmailService]: EMAIL_USER or EMAIL_PASS not configured in .env. Skipping email dispatch.');
+      return false;
+    }
+
+    const customerEmail = recipientEmail || order?.shippingAddress?.email || (order?.user?.email);
+
+    if (!customerEmail) {
+      console.warn('⚠️ [EmailService]: No recipient email found for order', order?.orderId);
+      return false;
+    }
+
+    const itemsRows = (order.orderItems || []).map((item) => `
+      <tr style="border-bottom: 1px solid #f1f5f9;">
+        <td style="padding: 12px 8px; vertical-align: middle;">
+          <img src="${item.image || 'https://via.placeholder.com/80'}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0;" />
+        </td>
+        <td style="padding: 12px 8px; vertical-align: middle;">
+          <div style="font-weight: 600; font-size: 14px; color: #0f172a;">${item.name}</div>
+          <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Size: ${item.size || 'Free Size'} | Color: ${item.color || 'Standard'} | Qty: ${item.qty}</div>
+        </td>
+        <td style="padding: 12px 8px; text-align: right; vertical-align: middle; font-weight: 600; color: #0f172a; font-size: 14px;">
+          ${formatINR(item.price * item.qty)}
+        </td>
+      </tr>
+    `).join('');
+
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8" />
+        <title>Order Confirmation - CinoCart</title>
+      </head>
+      <body style="margin: 0; padding: 0; background-color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+        <div style="max-width: 600px; margin: 24px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+          
+          <!-- Header -->
+          <div style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;">CinoCart</h1>
+            <p style="margin: 8px 0 0; font-size: 15px; opacity: 0.95;">Thank you! Your order is confirmed 🎉</p>
+          </div>
+
+          <!-- Order Summary Badge -->
+          <div style="padding: 24px 24px 16px;">
+            <div style="background-color: #fff1f2; border: 1px solid #ffe4e6; border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+              <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td style="font-size: 13px; color: #9f1239;"><strong>Order ID:</strong> #${order.orderId || order._id}</td>
+                  <td style="font-size: 13px; color: #9f1239; text-align: right;"><strong>Payment:</strong> ${order.paymentMethod === 'COD' ? 'Cash on Delivery (COD)' : 'Prepaid Online'}</td>
+                </tr>
+                <tr>
+                  <td style="font-size: 13px; color: #9f1239; padding-top: 6px;"><strong>Status:</strong> ${order.orderStatus || 'Confirmed'}</td>
+                  <td style="font-size: 13px; color: #9f1239; padding-top: 6px; text-align: right;"><strong>Estimated Delivery:</strong> 3-7 Business Days</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Items Table -->
+            <h3 style="margin: 0 0 12px; font-size: 16px; color: #0f172a; font-weight: 700;">Order Details</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+              <thead>
+                <tr style="border-bottom: 2px solid #e2e8f0; font-size: 12px; color: #64748b; text-align: left; text-transform: uppercase;">
+                  <th style="padding: 8px;">Item</th>
+                  <th style="padding: 8px;">Description</th>
+                  <th style="padding: 8px; text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itemsRows}
+              </tbody>
+            </table>
+
+            <!-- Pricing Calculation -->
+            <div style="background-color: #f8fafc; border-radius: 12px; padding: 16px; margin-bottom: 24px;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 13px; color: #475569;">
+                <tr>
+                  <td style="padding: 4px 0;">Items Subtotal</td>
+                  <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #0f172a;">${formatINR(order.itemsPrice)}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 4px 0;">Shipping Fee</td>
+                  <td style="padding: 4px 0; text-align: right; font-weight: 600; color: ${order.shippingPrice === 0 ? '#10b981' : '#0f172a'};">
+                    ${order.shippingPrice === 0 ? 'FREE' : formatINR(order.shippingPrice)}
+                  </td>
+                </tr>
+                ${order.coinsUsed > 0 ? `
+                <tr>
+                  <td style="padding: 4px 0; color: #d97706; font-weight: 600;">🪙 CC Coins Redeemed</td>
+                  <td style="padding: 4px 0; text-align: right; font-weight: 600; color: #d97706;">-${formatINR(order.coinsUsed)}</td>
+                </tr>
+                ` : ''}
+                <tr style="border-top: 1px solid #e2e8f0; font-size: 15px; color: #0f172a;">
+                  <td style="padding: 10px 0 0; font-weight: 700;">Total Amount</td>
+                  <td style="padding: 10px 0 0; text-align: right; font-weight: 800; color: #e11d48;">${formatINR(order.totalPrice)}</td>
+                </tr>
+                ${order.coinsEarned > 0 ? `
+                <tr>
+                  <td colspan="2" style="padding: 8px 0 0; font-size: 12px; color: #059669; font-weight: 600; text-align: center;">
+                    🎉 You earned +${order.coinsEarned} CC Coins on this purchase!
+                  </td>
+                </tr>
+                ` : ''}
+              </table>
+            </div>
+
+            <!-- Delivery Address -->
+            <h3 style="margin: 0 0 8px; font-size: 15px; color: #0f172a; font-weight: 700;">Delivery Address</h3>
+            <div style="font-size: 13px; color: #475569; line-height: 1.6; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 24px;">
+              <strong>${order.shippingAddress?.name || 'Valued Customer'}</strong><br />
+              ${order.shippingAddress?.houseNumber || ''} ${order.shippingAddress?.street || ''}<br />
+              ${order.shippingAddress?.landmark ? `Landmark: ${order.shippingAddress.landmark}<br />` : ''}
+              ${order.shippingAddress?.city || ''}, ${order.shippingAddress?.state || ''} - ${order.shippingAddress?.pinCode || ''}<br />
+              📞 Mobile: ${order.shippingAddress?.phone || ''}
+            </div>
+
+            <!-- Customer Care Note -->
+            <div style="text-align: center; border-top: 1px solid #f1f5f9; padding-top: 20px; font-size: 12px; color: #94a3b8;">
+              <p style="margin: 0 0 6px;">Questions about your order? Contact us anytime at <a href="mailto:cinocart@gmail.com" style="color: #e11d48; text-decoration: none; font-weight: 600;">cinocart@gmail.com</a></p>
+              <p style="margin: 0;">© ${new Date().getFullYear()} CinoCart India. All rights reserved.</p>
+            </div>
+
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const mailOptions = {
+      from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
+      to: customerEmail,
+      subject: `Order Confirmed: #${order.orderId || order._id} - CinoCart`,
+      html: htmlContent
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`✅ [EmailService]: Confirmation email sent to ${customerEmail}. Message ID: ${info.messageId}`);
+    return true;
+  } catch (error) {
+    console.error(`⚠️ [EmailService Error]: Failed to send confirmation email:`, error.message);
+    return false; // Fail safely without disrupting the customer's order placement
+  }
+};

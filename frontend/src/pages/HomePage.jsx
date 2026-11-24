@@ -54,7 +54,7 @@ const HomePage = () => {
       <section>
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-rose-100 dark:bg-rose-950/60 text-rose-600 rounded-xl">
+            <div className="p-2 bg-violet-100 dark:bg-violet-950/60 text-violet-600 rounded-xl">
               <Flame className="w-5 h-5" />
             </div>
             <div>
@@ -68,7 +68,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products?trending=true"
-            className="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -91,7 +91,7 @@ const HomePage = () => {
       </section>
 
       {/* Promotional Mid-Page Banner */}
-      <section className="bg-gradient-to-r from-amber-500 via-rose-500 to-pink-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <section className="bg-gradient-to-r from-orange-500 via-violet-500 to-purple-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-2 text-center md:text-left">
           <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider">
             Special Launch Offer
@@ -105,7 +105,7 @@ const HomePage = () => {
         </div>
         <Link
           to="/products"
-          className="px-6 py-3 bg-white text-gray-900 hover:bg-rose-50 rounded-2xl text-xs sm:text-sm font-bold shadow-lg transition-transform hover:scale-105 flex-shrink-0"
+          className="px-6 py-3 bg-white text-gray-900 hover:bg-violet-50 rounded-2xl text-xs sm:text-sm font-bold shadow-lg transition-transform hover:scale-105 flex-shrink-0"
         >
           Explore Collection
         </Link>
@@ -129,7 +129,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products?bestSeller=true"
-            className="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -169,7 +169,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products"
-            className="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -209,7 +209,7 @@ const HomePage = () => {
               "Ordered the Banarasi silk saree for my mother's birthday. The fabric and golden zari work were even better than local retail stores that charge double! Arrived in 4 days with Cash on Delivery."
             </p>
             <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60 dark:border-gray-800">
-              <div className="w-8 h-8 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-xs">
+              <div className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center text-xs">
                 P
               </div>
               <div>

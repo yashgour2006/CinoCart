@@ -17,6 +17,13 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminProductsPage from './pages/AdminProductsPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminCustomersPage from './pages/AdminCustomersPage';
+import {
+  PrivacyPolicy,
+  TermsConditions,
+  ShippingPolicy,
+  ReturnRefundPolicy,
+  ContactUs
+} from './pages/PolicyPages';
 import { useAuth } from './context/AuthContext';
 
 // Protected Customer Route
@@ -54,6 +61,13 @@ function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          {/* Policy & Compliance Pages */}
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsConditions />} />
+          <Route path="/shipping-policy" element={<ShippingPolicy />} />
+          <Route path="/return-policy" element={<ReturnRefundPolicy />} />
+          <Route path="/contact" element={<ContactUs />} />
 
           {/* Customer Protected Routes */}
           <Route

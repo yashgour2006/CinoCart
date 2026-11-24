@@ -47,6 +47,11 @@ const userSchema = new mongoose.Schema(
       default: 'customer'
     },
     addresses: [addressSchema],
+    ccCoins: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
     wishlist: [
       {
         type: mongoose.Schema.Types.ObjectId,

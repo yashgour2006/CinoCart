@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "Complete Indian Meesho Dropshipping E-Commerce Website",
   "scripts": {
+    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
+    "start": "node backend/server.js",
     "start:backend": "cd backend && npm start",
     "dev:backend": "cd backend && npm run dev",
     "start:frontend": "cd frontend && npm run dev",

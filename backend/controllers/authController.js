@@ -34,6 +34,7 @@ export const registerUser = async (req, res) => {
         role: 'customer',
         addresses: [],
         wishlist: [],
+        ccCoins: 0,
         createdAt: new Date().toISOString()
       };
       mockUsers.push(newUser);
@@ -46,6 +47,7 @@ export const registerUser = async (req, res) => {
           email: newUser.email,
           phone: newUser.phone,
           role: newUser.role,
+          ccCoins: newUser.ccCoins || 0,
           token: generateToken(newUser._id)
         }
       });
@@ -72,6 +74,7 @@ export const registerUser = async (req, res) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        ccCoins: user.ccCoins || 0,
         token: generateToken(user._id)
       }
     });
@@ -113,6 +116,7 @@ export const loginUser = async (req, res) => {
           email: user.email,
           phone: user.phone,
           role: user.role,
+          ccCoins: user.ccCoins || 0,
           token: generateToken(user._id)
         }
       });
@@ -136,6 +140,7 @@ export const loginUser = async (req, res) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        ccCoins: user.ccCoins || 0,
         token: generateToken(user._id)
       }
     });
@@ -160,6 +165,7 @@ export const getUserProfile = async (req, res) => {
           email: user.email,
           phone: user.phone,
           role: user.role,
+          ccCoins: user.ccCoins || 0,
           addresses: user.addresses || [],
           wishlist: user.wishlist || []
         }
@@ -179,6 +185,7 @@ export const getUserProfile = async (req, res) => {
         email: user.email,
         phone: user.phone,
         role: user.role,
+        ccCoins: user.ccCoins || 0,
         addresses: user.addresses,
         wishlist: user.wishlist
       }
@@ -206,6 +213,7 @@ export const updateUserProfile = async (req, res) => {
           email: user.email,
           phone: user.phone,
           role: user.role,
+          ccCoins: user.ccCoins || 0,
           token: generateToken(user._id)
         }
       });

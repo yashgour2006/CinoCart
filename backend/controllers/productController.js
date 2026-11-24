@@ -357,7 +357,26 @@ export const createProductReview = async (req, res) => {
   try {
     const { rating, comment } = req.body;
 
+    if (!rating || !comment) {
+      return res.status(400).json({ success: false, message: 'Rating and comment are required' });
+    }
+
+    // Verify customer actually purchased this product
     if (!getDbStatus()) {
+      const { mockOrders } = await import('../utils/mockStore.js');
+      const hasPurchased = mockOrders.some(
+        (o) =>
+          o.user === req.user._id &&
+          o.orderItems.some((item) => (item.product?._id || item.product) === req.params.id)
+      );
+
+      if (!hasPurchased && req.user.role !== 'admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Only verified purchasers who have bought this product can leave a review.'
+        });
+      }
+
       return res.status(201).json({
         success: true,
         data: {
@@ -377,6 +396,20 @@ export const createProductReview = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Product not found' });
     }
 
+    // Check in real database if user purchased product
+    const OrderModel = (await import('../models/Order.js')).default;
+    const hasBought = await OrderModel.findOne({
+      user: req.user._id,
+      'orderItems.product': product._id
+    });
+
+    if (!hasBought && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only verified purchasers who have bought this product can leave a review.'
+      });
+    }
+
     const alreadyReviewed = await Review.findOne({
       product: req.params.id,
       user: req.user._id
@@ -391,7 +424,8 @@ export const createProductReview = async (req, res) => {
       user: req.user._id,
       userName: req.user.name,
       rating: Number(rating),
-      comment
+      comment,
+      verifiedPurchase: true
     });
 
     const reviews = await Review.find({ product: product._id });

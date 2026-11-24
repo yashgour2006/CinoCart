@@ -68,7 +68,7 @@ const AdminProductsPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
           <div>
             <h1 className="text-xl sm:text-2xl font-black font-heading text-gray-900 dark:text-white flex items-center gap-2">
-              <Package className="w-6 h-6 text-rose-600" />
+              <Package className="w-6 h-6 text-violet-600" />
               Product Catalog Management
             </h1>
             <p className="text-xs text-gray-500">
@@ -78,7 +78,7 @@ const AdminProductsPage = () => {
 
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-rose-600/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/30 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add New Product</span>
@@ -88,7 +88,7 @@ const AdminProductsPage = () => {
         {statusMsg && (
           <div
             className={`p-3 rounded-xl text-xs font-semibold ${
-              statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+              statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
             }`}
           >
             {statusMsg.text}
@@ -103,7 +103,7 @@ const AdminProductsPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products by title or category..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
             />
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -169,7 +169,7 @@ const AdminProductsPage = () => {
                         </td>
                         <td className="py-3 px-3">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            prod.stock > 10 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                            prod.stock > 10 ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
                           }`}>
                             {prod.stock} in stock
                           </span>
@@ -192,7 +192,7 @@ const AdminProductsPage = () => {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => handleDelete(prod._id, prod.name)}
-                            className="p-1.5 text-rose-500 hover:text-rose-700 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                            className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40"
                             title="Delete Product"
                           >
                             <Trash2 className="w-4 h-4" />

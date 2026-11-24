@@ -10,7 +10,7 @@ const slides = [
     discount: 'UP TO 70% OFF',
     buttonText: 'Shop Ethnic Wear',
     link: '/products?category=Ethnic%20Wear',
-    bgGradient: 'from-rose-600 via-pink-600 to-amber-600',
+    bgGradient: 'from-violet-600 via-purple-500 to-indigo-600',
     badge: 'Cash on Delivery Available',
     img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80'
   },
@@ -21,7 +21,7 @@ const slides = [
     discount: 'STARTING AT ₹499',
     buttonText: 'Explore Gadgets',
     link: '/products?category=Electronics%20%26%20Gadgets',
-    bgGradient: 'from-purple-700 via-indigo-600 to-pink-600',
+    bgGradient: 'from-indigo-700 via-violet-600 to-purple-500',
     badge: 'Free Delivery Across India',
     img: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=800&q=80'
   },
@@ -32,7 +32,7 @@ const slides = [
     discount: 'MINIMUM 50% SAVINGS',
     buttonText: 'View All Deals',
     link: '/products?trending=true',
-    bgGradient: 'from-amber-600 via-rose-600 to-indigo-800',
+    bgGradient: 'from-orange-600 via-purple-600 to-indigo-800',
     badge: '7-Day Easy Replacement',
     img: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80'
   }
@@ -82,10 +82,10 @@ const HeroBanner = () => {
             <div className="pt-2">
               <Link
                 to={slide.link}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-gray-900 hover:bg-rose-50 text-sm font-bold shadow-lg shadow-black/10 hover:scale-105 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-gray-900 hover:bg-violet-50 text-sm font-bold shadow-lg shadow-black/10 hover:scale-105 transition-all"
               >
                 <span>{slide.buttonText}</span>
-                <ArrowRight className="w-4 h-4 text-rose-600" />
+                <ArrowRight className="w-4 h-4 text-violet-600" />
               </Link>
             </div>
           </div>

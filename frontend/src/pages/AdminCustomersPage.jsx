@@ -40,7 +40,7 @@ const AdminCustomersPage = () => {
         {/* Header */}
         <div className="pb-4 border-b border-gray-200 dark:border-gray-800">
           <h1 className="text-xl sm:text-2xl font-black font-heading text-gray-900 dark:text-white flex items-center gap-2">
-            <Users className="w-6 h-6 text-rose-600" />
+            <Users className="w-6 h-6 text-violet-600" />
             Registered Customer Database
           </h1>
           <p className="text-xs text-gray-500">
@@ -56,7 +56,7 @@ const AdminCustomersPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer by name, email, or phone..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
             />
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -85,7 +85,7 @@ const AdminCustomersPage = () => {
                   filtered.map((c) => (
                     <tr key={c._id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                       <td className="py-3 px-4 font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-rose-100 text-rose-700 font-bold flex items-center justify-center text-[11px]">
+                        <div className="w-7 h-7 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center text-[11px]">
                           {c.name?.charAt(0).toUpperCase()}
                         </div>
                         <span>{c.name}</span>

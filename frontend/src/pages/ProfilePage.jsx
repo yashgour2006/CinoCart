@@ -103,7 +103,7 @@ const ProfilePage = () => {
         {/* Left: Profile Info Form */}
         <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
           <div className="flex items-center gap-3 pb-3 border-b border-gray-100 dark:border-gray-700">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 font-extrabold flex items-center justify-center text-lg">
+            <div className="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-950/60 text-violet-600 font-extrabold flex items-center justify-center text-lg">
               {user.name?.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -115,7 +115,7 @@ const ProfilePage = () => {
           {profileMsg && (
             <p
               className={`text-xs font-semibold p-2.5 rounded-xl ${
-                profileMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                profileMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
               }`}
             >
               {profileMsg.text}
@@ -160,7 +160,7 @@ const ProfilePage = () => {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20"
+              className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20"
             >
               Update Profile Details
             </button>
@@ -181,11 +181,11 @@ const ProfilePage = () => {
         <div className="md:col-span-2 bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700">
             <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-rose-600" /> Saved Delivery Addresses
+              <MapPin className="w-4 h-4 text-violet-600" /> Saved Delivery Addresses
             </h3>
             <button
               onClick={() => setShowAddressModal(true)}
-              className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-300 rounded-xl text-xs font-bold flex items-center gap-1"
+              className="px-3 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-bold flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add New Address
             </button>
@@ -222,7 +222,7 @@ const ProfilePage = () => {
                   <div className="pt-3 border-t border-gray-200/60 dark:border-gray-800 mt-3 flex justify-end">
                     <button
                       onClick={() => deleteAddress(addr._id)}
-                      className="text-xs text-rose-600 hover:text-rose-700 font-semibold flex items-center gap-1"
+                      className="text-xs text-violet-600 hover:text-violet-700 font-semibold flex items-center gap-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Delete
                     </button>
@@ -245,7 +245,7 @@ const ProfilePage = () => {
             <h3 className="text-base font-bold text-gray-900 dark:text-white">Add Delivery Address</h3>
             
             {addressError && (
-              <p className="text-xs font-semibold text-rose-600 bg-rose-50 p-2 rounded-lg">{addressError}</p>
+              <p className="text-xs font-semibold text-violet-600 bg-violet-50 p-2 rounded-lg">{addressError}</p>
             )}
 
             <form onSubmit={handleAddAddress} className="space-y-3">
@@ -339,7 +339,7 @@ const ProfilePage = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold"
+                  className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold"
                 >
                   Save Address
                 </button>

@@ -43,7 +43,7 @@ const ProductCard = ({ product }) => {
 
         {/* Discount Badge */}
         {product.discountPercentage > 0 && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-rose-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
+          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-violet-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
             {product.discountPercentage}% OFF
           </span>
         )}
@@ -59,11 +59,11 @@ const ProductCard = ({ product }) => {
         <button
           onClick={handleWishlistToggle}
           aria-label="Wishlist"
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-500 hover:text-rose-600 transition-colors"
+          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-500 hover:text-violet-600 transition-colors"
         >
           <Heart
             className={`w-4 h-4 transition-transform active:scale-125 ${
-              isWishlisted ? 'fill-rose-600 text-rose-600' : ''
+              isWishlisted ? 'fill-violet-600 text-violet-600' : ''
             }`}
           />
         </button>
@@ -73,25 +73,31 @@ const ProductCard = ({ product }) => {
       <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
           {/* Category */}
-          <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wide">
+          <p className="text-[11px] font-medium text-violet-600 dark:text-violet-400 uppercase tracking-wide">
             {product.category}
           </p>
 
           {/* Title */}
           <Link to={`/product/${product.slug || product._id}`}>
-            <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-rose-600 dark:hover:text-rose-400 line-clamp-2 mt-1 leading-snug">
+            <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-violet-600 dark:hover:text-violet-400 line-clamp-2 mt-1 leading-snug">
               {product.name}
             </h3>
           </Link>
 
-          {/* Rating */}
-          <div className="flex items-center gap-1 mt-1.5">
-            <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-bold">
-              <span>{product.rating || 4.5}</span>
-              <Star className="w-3 h-3 fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400" />
+          {/* Rating (only shown when real verified reviews exist) */}
+          {product.numReviews > 0 ? (
+            <div className="flex items-center gap-1 mt-1.5">
+              <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-bold">
+                <span>{Number(product.rating || 0).toFixed(1)}</span>
+                <Star className="w-3 h-3 fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400" />
+              </div>
+              <span className="text-[11px] text-gray-400">({product.numReviews})</span>
             </div>
-            <span className="text-[11px] text-gray-400">({product.numReviews || 48})</span>
-          </div>
+          ) : (
+            <div className="flex items-center gap-1 mt-1.5">
+              <span className="text-[10px] text-gray-400 italic">No reviews yet</span>
+            </div>
+          )}
         </div>
 
         {/* Pricing & Admin Margin stats */}
@@ -124,7 +130,7 @@ const ProductCard = ({ product }) => {
           {/* Quick Add Button */}
           <button
             onClick={handleQuickAdd}
-            className="w-full mt-3 py-2 px-3 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm group-hover:bg-rose-600 group-hover:text-white"
+            className="w-full mt-3 py-2 px-3 bg-violet-50 hover:bg-violet-600 text-violet-600 hover:text-white dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-600 dark:hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm group-hover:bg-violet-600 group-hover:text-white"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Add to Cart</span>

@@ -133,7 +133,7 @@ const AdminOrdersPage = () => {
         {/* Header */}
         <div className="pb-4 border-b border-gray-200 dark:border-gray-800">
           <h1 className="text-xl sm:text-2xl font-black font-heading text-gray-900 dark:text-white flex items-center gap-2">
-            <Truck className="w-6 h-6 text-rose-600" />
+            <Truck className="w-6 h-6 text-violet-600" />
             Order Fulfillment & Dispatch Management
           </h1>
           <p className="text-xs text-gray-500">
@@ -152,7 +152,7 @@ const AdminOrdersPage = () => {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 currentStatus === st
-                  ? 'bg-rose-600 text-white shadow-md shadow-rose-600/20'
+                  ? 'bg-violet-600 text-white shadow-md shadow-violet-600/20'
                   : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-100 dark:border-gray-700 hover:border-gray-300'
               }`}
             >
@@ -168,7 +168,7 @@ const AdminOrdersPage = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by Order ID, Customer Name, or Phone..."
-            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-rose-500"
+            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
           />
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
         </div>
@@ -245,7 +245,7 @@ const AdminOrdersPage = () => {
                             ord.orderStatus === 'Delivered'
                               ? 'bg-emerald-100 text-emerald-800'
                               : ord.orderStatus === 'Cancelled'
-                              ? 'bg-rose-100 text-rose-800'
+                              ? 'bg-violet-100 text-violet-800'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
@@ -256,7 +256,7 @@ const AdminOrdersPage = () => {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => handleOpenFulfillment(ord)}
-                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-[11px] font-bold shadow-sm transition-colors"
+                          className="px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-[11px] font-bold shadow-sm transition-colors"
                         >
                           Fulfill Order
                         </button>
@@ -285,7 +285,7 @@ const AdminOrdersPage = () => {
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
               <div>
                 <h3 className="text-base font-bold font-heading text-gray-900 dark:text-white flex items-center gap-2">
-                  <Package className="w-5 h-5 text-rose-600" />
+                  <Package className="w-5 h-5 text-violet-600" />
                   Fulfill Order: {selectedOrder.orderId}
                 </h3>
                 <p className="text-xs text-gray-500">
@@ -303,7 +303,7 @@ const AdminOrdersPage = () => {
             {updateMsg && (
               <div
                 className={`p-3 rounded-xl text-xs font-semibold ${
-                  updateMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                  updateMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
                 }`}
               >
                 {updateMsg.text}
@@ -314,12 +314,12 @@ const AdminOrdersPage = () => {
             <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-rose-500" /> Customer Delivery Address
+                  <MapPin className="w-4 h-4 text-violet-500" /> Customer Delivery Address
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyAddress}
-                  className="px-3 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-xs font-bold text-gray-700 dark:text-gray-200 hover:text-rose-600 flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-xs font-bold text-gray-700 dark:text-gray-200 hover:text-violet-600 flex items-center gap-1.5 transition-colors"
                 >
                   {copiedAddress ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedAddress ? 'Copied to Clipboard!' : 'Copy Address'}</span>
@@ -448,7 +448,7 @@ const AdminOrdersPage = () => {
                 <button
                   type="submit"
                   disabled={updating}
-                  className="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+                  className="px-6 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20 disabled:opacity-50"
                 >
                   {updating ? 'Saving...' : 'Save & Notify Customer'}
                 </button>

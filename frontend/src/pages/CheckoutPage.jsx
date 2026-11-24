@@ -52,6 +52,13 @@ const CheckoutPage = () => {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // CC Coins Redemption
+  const userCoins = user?.ccCoins || 0;
+  const [useCoins, setUseCoins] = useState(false);
+  const coinsDiscount = useCoins ? Math.min(userCoins, totalAmount) : 0;
+  const finalPayable = Math.max(0, totalAmount - coinsDiscount);
+  const coinsToEarn = Math.floor(finalPayable / 100) * 10;
+
   // Pre-fill user data
   useEffect(() => {
     if (user?.addresses && user.addresses.length > 0) {
@@ -132,7 +139,8 @@ const CheckoutPage = () => {
             color: item.color
           })),
           shippingAddress,
-          paymentMethod: 'COD'
+          paymentMethod: 'COD',
+          useCoins
         };
 
         const res = await api.post('/orders', orderPayload);
@@ -145,7 +153,7 @@ const CheckoutPage = () => {
       // 2. If Razorpay Online Payment
       else if (paymentMethod === 'Razorpay') {
         // Create backend Razorpay order
-        const rzpRes = await api.post('/orders/razorpay/create', { amount: totalAmount });
+        const rzpRes = await api.post('/orders/razorpay/create', { amount: finalPayable });
         if (!rzpRes.data?.success) {
           throw new Error('Failed to create Razorpay checkout session');
         }
@@ -163,7 +171,8 @@ const CheckoutPage = () => {
           })),
           shippingAddress,
           paymentMethod: 'Razorpay',
-          isPaid: true
+          isPaid: true,
+          useCoins
         };
 
         const res = await api.post('/orders', orderPayload);
@@ -203,14 +212,14 @@ const CheckoutPage = () => {
           </h1>
           <p className="text-xs text-gray-500">Fast delivery across all Indian PIN codes with 100% Cash on Delivery</p>
         </div>
-        <Link to="/cart" className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+        <Link to="/cart" className="text-xs font-semibold text-violet-600 flex items-center gap-1">
           <ChevronLeft className="w-4 h-4" /> Back to Cart
         </Link>
       </div>
 
       {/* Error Banner */}
       {errorMessage && (
-        <div className="p-3 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 rounded-xl text-xs font-semibold flex items-center gap-2">
+        <div className="p-3 bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-semibold flex items-center gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{errorMessage}</span>
         </div>
@@ -225,13 +234,13 @@ const CheckoutPage = () => {
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-rose-600" /> 1. Delivery Address
+                <MapPin className="w-4 h-4 text-violet-600" /> 1. Delivery Address
               </h2>
               {user?.addresses?.length > 0 && !showNewAddressForm && (
                 <button
                   type="button"
                   onClick={() => setShowNewAddressForm(true)}
-                  className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-violet-600 hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add New Address
                 </button>
@@ -247,14 +256,14 @@ const CheckoutPage = () => {
                     onClick={() => setSelectedAddressIndex(idx)}
                     className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                       selectedAddressIndex === idx
-                        ? 'border-rose-600 bg-rose-50/40 dark:bg-rose-950/20'
+                        ? 'border-violet-600 bg-violet-50/40 dark:bg-violet-950/20'
                         : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold text-gray-900 dark:text-white">{addr.name}</span>
                       {selectedAddressIndex === idx && (
-                        <CheckCircle2 className="w-4 h-4 text-rose-600" />
+                        <CheckCircle2 className="w-4 h-4 text-violet-600" />
                       )}
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-300">
@@ -400,7 +409,7 @@ const CheckoutPage = () => {
                 )}
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold shadow-sm"
+                  className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold shadow-sm"
                 >
                   Save Address & Proceed
                 </button>
@@ -411,7 +420,7 @@ const CheckoutPage = () => {
           {/* STEP 2: Payment Options */}
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-rose-600" /> 2. Payment Method
+              <CreditCard className="w-4 h-4 text-violet-600" /> 2. Payment Method
             </h2>
 
             {/* Option 1: Cash on Delivery (COD) - Recommended */}
@@ -495,6 +504,32 @@ const CheckoutPage = () => {
               ))}
             </div>
 
+            {/* CC Coins Redemption Box */}
+            {userCoins > 0 && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-2xl border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🪙</span>
+                  <div>
+                    <p className="font-bold text-amber-950 dark:text-amber-200">
+                      Use CC Coins ({userCoins} Available)
+                    </p>
+                    <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                      1 CC Coin = ₹1. Save up to {formatINR(Math.min(userCoins, totalAmount))}
+                    </p>
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useCoins}
+                    onChange={(e) => setUseCoins(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                </label>
+              </div>
+            )}
+
             <div className="border-t border-gray-100 dark:border-gray-700 pt-3 space-y-2 text-xs">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Subtotal</span>
@@ -504,15 +539,30 @@ const CheckoutPage = () => {
                 <span>Delivery</span>
                 <span>{shippingCharge === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingCharge)}</span>
               </div>
+              {useCoins && coinsDiscount > 0 && (
+                <div className="flex justify-between text-amber-600 dark:text-amber-400 font-semibold">
+                  <span className="flex items-center gap-1">🪙 CC Coins Redeemed</span>
+                  <span>-{formatINR(coinsDiscount)}</span>
+                </div>
+              )}
               <div className="border-t border-gray-100 dark:border-gray-700 pt-2 flex justify-between text-sm font-black text-gray-900 dark:text-white">
                 <span>Total Amount</span>
-                <span>{formatINR(totalAmount)}</span>
+                <span>{formatINR(finalPayable)}</span>
               </div>
+            </div>
+
+            <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-[11px] text-emerald-800 dark:text-emerald-300 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 font-bold">
+                🪙 Coins you will earn:
+              </span>
+              <span className="font-extrabold text-xs">
+                +{coinsToEarn} CC Coins
+              </span>
             </div>
 
             <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
               <p className="flex items-center gap-1 font-semibold text-gray-800 dark:text-gray-200">
-                <Truck className="w-3.5 h-3.5 text-rose-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
+                <Truck className="w-3.5 h-3.5 text-violet-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
               </p>
               <p>Safe contactless delivery to your verified address.</p>
             </div>
@@ -520,7 +570,7 @@ const CheckoutPage = () => {
             <button
               onClick={handlePlaceOrder}
               disabled={loading}
-              className="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="w-full py-3.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span>Placing Your Order...</span>

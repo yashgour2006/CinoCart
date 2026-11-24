@@ -3,13 +3,14 @@ import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { getDbStatus } from '../config/db.js';
 import { mockOrders, mockProducts } from '../utils/mockStore.js';
+import { sendOrderConfirmationEmail } from '../utils/emailService.js';
 
 // @desc    Create new order with server-side price validation
 // @route   POST /api/orders
 // @access  Private
 export const createOrder = async (req, res) => {
   try {
-    const { orderItems, shippingAddress, paymentMethod } = req.body;
+    const { orderItems, shippingAddress, paymentMethod, useCoins } = req.body;
 
     if (!orderItems || orderItems.length === 0) {
       return res.status(400).json({ success: false, message: 'No order items received' });
@@ -46,7 +47,23 @@ export const createOrder = async (req, res) => {
       }
 
       const shippingPrice = itemsPrice >= 499 ? 0 : 49;
-      const totalPrice = itemsPrice + shippingPrice;
+      let preCoinTotal = itemsPrice + shippingPrice;
+
+      // CC Coins logic: 10 CC points per 100 spent
+      let availableCoins = req.user?.ccCoins || 0;
+      let coinsUsed = 0;
+      if (useCoins && availableCoins > 0) {
+        coinsUsed = Math.min(availableCoins, preCoinTotal);
+      }
+      const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
+      const discountPrice = coinsUsed;
+      const coinsEarned = Math.floor(totalPrice / 100) * 10;
+
+      // Update user coins
+      if (req.user) {
+        req.user.ccCoins = (req.user.ccCoins || 0) - coinsUsed + coinsEarned;
+      }
+
       const estimatedProfit = totalPrice - totalSupplierCost - shippingPrice;
       const orderId = `ORD-${Date.now().toString().slice(-4)}${Math.floor(100000 + Math.random() * 900000)}`;
 
@@ -59,7 +76,9 @@ export const createOrder = async (req, res) => {
         paymentMethod: paymentMethod || 'COD',
         itemsPrice,
         shippingPrice,
-        discountPrice: 0,
+        discountPrice,
+        coinsUsed,
+        coinsEarned,
         totalPrice,
         totalSupplierCost,
         estimatedProfit,
@@ -79,6 +98,12 @@ export const createOrder = async (req, res) => {
       };
 
       mockOrders.unshift(newOrder);
+
+      // Trigger email asynchronously (never blocks response)
+      sendOrderConfirmationEmail(newOrder, req.user?.email).catch((err) =>
+        console.error('Async order email error:', err.message)
+      );
+
       return res.status(201).json({ success: true, data: newOrder });
     }
 
@@ -120,8 +145,24 @@ export const createOrder = async (req, res) => {
     }
 
     const shippingPrice = itemsPrice >= 499 ? 0 : 49;
-    const discountPrice = 0;
-    const totalPrice = itemsPrice + shippingPrice - discountPrice;
+    let preCoinTotal = itemsPrice + shippingPrice;
+
+    // CC Coin redemption & earning
+    const dbUser = await import('../models/User.js').then(m => m.default.findById(req.user._id));
+    let availableCoins = dbUser ? (dbUser.ccCoins || 0) : 0;
+    let coinsUsed = 0;
+    if (useCoins && availableCoins > 0) {
+      coinsUsed = Math.min(availableCoins, preCoinTotal);
+    }
+    const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
+    const discountPrice = coinsUsed;
+    const coinsEarned = Math.floor(totalPrice / 100) * 10;
+
+    if (dbUser) {
+      dbUser.ccCoins = Math.max(0, availableCoins - coinsUsed) + coinsEarned;
+      await dbUser.save();
+    }
+
     const estimatedProfit = totalPrice - totalSupplierCost - shippingPrice;
 
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
@@ -136,6 +177,8 @@ export const createOrder = async (req, res) => {
       itemsPrice,
       shippingPrice,
       discountPrice,
+      coinsUsed,
+      coinsEarned,
       totalPrice,
       totalSupplierCost,
       estimatedProfit,
@@ -152,6 +195,12 @@ export const createOrder = async (req, res) => {
     });
 
     const savedOrder = await order.save();
+
+    // Trigger confirmation email asynchronously with customer email
+    sendOrderConfirmationEmail(savedOrder, req.user?.email).catch((err) =>
+      console.error('Async order email error:', err.message)
+    );
+
     res.status(201).json({ success: true, data: savedOrder });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

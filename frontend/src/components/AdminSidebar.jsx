@@ -46,7 +46,7 @@ const AdminSidebar = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-rose-600 text-white shadow-md shadow-rose-600/20'
+                      ? 'bg-violet-600 text-white shadow-md shadow-violet-600/20'
                       : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
                   }`
                 }

@@ -66,7 +66,7 @@ const AdminDashboardPage = () => {
 
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-rose-600/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/30 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add / Import Product</span>
@@ -124,7 +124,7 @@ const AdminDashboardPage = () => {
           <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-gray-100 dark:border-gray-700/60 shadow-card space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Orders</span>
-              <div className="p-2 bg-rose-50 dark:bg-rose-950/50 text-rose-600 rounded-xl">
+              <div className="p-2 bg-violet-50 dark:bg-violet-950/50 text-violet-600 rounded-xl">
                 <Package className="w-4 h-4" />
               </div>
             </div>
@@ -214,7 +214,7 @@ const AdminDashboardPage = () => {
             </div>
             <Link
               to="/admin/orders"
-              className="text-xs font-bold text-rose-600 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-violet-600 hover:underline flex items-center gap-1"
             >
               <span>View All Orders</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ const AdminDashboardPage = () => {
                             ord.orderStatus === 'Delivered'
                               ? 'bg-emerald-100 text-emerald-800'
                               : ord.orderStatus === 'Cancelled'
-                              ? 'bg-rose-100 text-rose-800'
+                              ? 'bg-violet-100 text-violet-800'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
@@ -274,7 +274,7 @@ const AdminDashboardPage = () => {
                       <td className="py-3 px-3 text-right">
                         <Link
                           to="/admin/orders"
-                          className="px-3 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg font-bold text-[11px]"
+                          className="px-3 py-1 bg-violet-50 hover:bg-violet-100 text-violet-600 rounded-lg font-bold text-[11px]"
                         >
                           Fulfill &rarr;
                         </Link>
