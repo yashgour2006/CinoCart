@@ -101,7 +101,7 @@ export const loginUser = async (req, res) => {
       }
 
       // Check password
-      const isValid = (user.role === 'admin' && (password === 'Admin@12345' || password === 'admin')) ||
+      const isValid = (user.role === 'admin' && (password === 'Q123abc@cinocart' || password === 'Admin@12345')) ||
                       (user.role === 'customer' && (password === 'Customer@12345' || password === 'customer' || password.length >= 6));
 
       if (!isValid) {

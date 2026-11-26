@@ -248,9 +248,9 @@ export const mockProducts = [
 export const mockUsers = [
   {
     _id: 'user_admin',
-    name: 'Store Administrator',
-    email: 'admin@dropship.com',
-    password: '$2a$10$wK1FmXwzZp7sK8tZcM5/heO0aR2K6mHq8eT5s3Kz2Y8GvE7P9J2yq', // Admin@12345
+    name: 'CinoCart Admin',
+    email: 'cinocart@gmail.com',
+    password: '$2b$10$zbAEpN428JnrhQ4ml19NU.kV7XskEBLMarDdSoM8gMTF4ZBxbmD06', // Q123abc@cinocart
     phone: '9876543210',
     role: 'admin',
     addresses: [],

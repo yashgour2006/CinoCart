@@ -15,6 +15,30 @@ const connectDB = async () => {
 
     isConnected = true;
     console.log(`✅ MongoDB Connected successfully to host: ${conn.connection.host}`);
+
+    // Ensure dedicated admin user exists with requested credentials
+    try {
+      const User = (await import('../models/User.js')).default;
+      const adminEmail = 'cinocart@gmail.com';
+      const adminUser = await User.findOne({ email: adminEmail });
+      if (!adminUser) {
+        await User.create({
+          name: 'CinoCart Admin',
+          email: adminEmail,
+          password: 'Q123abc@cinocart',
+          phone: '9876543210',
+          role: 'admin'
+        });
+        console.log(`👑 Admin account created: ${adminEmail}`);
+      } else {
+        adminUser.role = 'admin';
+        adminUser.password = 'Q123abc@cinocart';
+        await adminUser.save();
+        console.log(`👑 Admin account updated: ${adminEmail}`);
+      }
+    } catch (adminErr) {
+      console.warn('Admin user setup note:', adminErr.message);
+    }
   } catch (error) {
     isConnected = false;
     console.warn(`⚠️ MongoDB connection warning: ${error.message}`);

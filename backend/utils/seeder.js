@@ -272,9 +272,9 @@ export const seedDatabase = async () => {
 
     // Seed Users
     const adminUser = await User.create({
-      name: 'Store Administrator',
-      email: 'admin@dropship.com',
-      password: 'Admin@12345',
+      name: 'CinoCart Admin',
+      email: 'cinocart@gmail.com',
+      password: 'Q123abc@cinocart',
       phone: '9876543210',
       role: 'admin'
     });

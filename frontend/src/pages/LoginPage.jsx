@@ -35,25 +35,6 @@ const LoginPage = () => {
     }
   };
 
-  // Quick 1-Click Demo Logins for immediate testing
-  const handleQuickLogin = async (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setSubmitting(true);
-    setErrorMsg('');
-    const res = await login(demoEmail, demoPass);
-    setSubmitting(false);
-    if (res.success) {
-      if (res.user.role === 'admin') {
-        navigate('/admin');
-      } else {
-        navigate(redirect ? `/${redirect}` : '/');
-      }
-    } else {
-      setErrorMsg(res.message);
-    }
-  };
-
   return (
     <div className="max-w-md mx-auto px-4 py-12 space-y-6">
       
@@ -126,32 +107,6 @@ const LoginPage = () => {
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        {/* 1-Click Demo Buttons for Fast Evaluation */}
-        <div className="pt-3 border-t border-gray-100 dark:border-gray-700 space-y-2">
-          <p className="text-[11px] font-bold text-gray-400 text-center uppercase tracking-wider">
-            Quick 1-Click Evaluation
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin@cinocart.com', 'Admin@12345')}
-              className="py-2 px-3 bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin Demo</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('customer@gmail.com', 'Customer@12345')}
-              className="py-2 px-3 bg-violet-50 hover:bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Customer Demo</span>
-            </button>
-          </div>
-        </div>
 
         <div className="text-center text-xs text-gray-500 pt-2">
           Don't have an account yet?{' '}
