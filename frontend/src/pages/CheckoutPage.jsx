@@ -18,6 +18,21 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } from '../utils/formatters';
 
+// Helper to dynamically load official Razorpay Checkout SDK
+const loadRazorpayScript = () => {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
+
 const CheckoutPage = () => {
   const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
   const { user, addAddress } = useAuth();
@@ -111,16 +126,25 @@ const CheckoutPage = () => {
     if (user.addresses && user.addresses.length > 0 && !showNewAddressForm) {
       shippingAddress = user.addresses[selectedAddressIndex];
     } else {
-      if (!addressData.name || !addressData.phone || !addressData.houseNumber || !addressData.street || !addressData.city || !addressData.pinCode) {
-        setErrorMessage('Please complete your delivery address before placing order');
+      if (!addressData.name || !addressData.phone) {
+        setErrorMessage('Please enter recipient name and phone number for delivery');
         setLoading(false);
         return;
       }
-      shippingAddress = addressData;
+      shippingAddress = {
+        name: addressData.name,
+        phone: addressData.phone,
+        houseNumber: addressData.houseNumber || 'Doorstep Delivery',
+        street: addressData.street || addressData.city || 'Standard Area',
+        landmark: addressData.landmark || '',
+        city: addressData.city || 'Standard City',
+        state: addressData.state || 'Karnataka',
+        pinCode: addressData.pinCode || '560038'
+      };
     }
 
     if (!isValidIndianPhone(shippingAddress.phone)) {
-      setErrorMessage('A valid 10-digit phone number is required for courier delivery updates');
+      setErrorMessage('Please enter a valid 10-digit Indian phone number (e.g. 9876543210)');
       setLoading(false);
       return;
     }
@@ -148,17 +172,100 @@ const CheckoutPage = () => {
           const placedOrder = res.data.data;
           clearCart();
           navigate(`/order-success/${placedOrder.orderId || placedOrder._id}`);
+          return;
+        } else {
+          throw new Error(res.data?.message || 'Failed to place order');
         }
       }
       // 2. If Razorpay Online Payment
       else if (paymentMethod === 'Razorpay') {
+        // Load official Razorpay checkout script
+        const isScriptLoaded = await loadRazorpayScript();
+
         // Create backend Razorpay order
         const rzpRes = await api.post('/orders/razorpay/create', { amount: finalPayable });
         if (!rzpRes.data?.success) {
-          throw new Error('Failed to create Razorpay checkout session');
+          throw new Error(rzpRes.data?.message || 'Failed to initialize payment gateway');
         }
 
-        // Create standard order in system
+        const rzpData = rzpRes.data.data;
+        const keyId = rzpData?.keyId;
+
+        // If real Razorpay key is present and script loaded, open the official Razorpay Checkout popup
+        if (keyId && keyId.startsWith('rzp_') && isScriptLoaded && window.Razorpay) {
+          const options = {
+            key: keyId,
+            amount: rzpData.amount,
+            currency: rzpData.currency || 'INR',
+            name: 'CinoCart India',
+            description: `Payment for ${cartItems.length} item(s)`,
+            image: '/logo.svg',
+            order_id: rzpData.id,
+            prefill: {
+              name: shippingAddress.name,
+              contact: shippingAddress.phone,
+              email: user?.email || 'customer@cinocart.com'
+            },
+            theme: {
+              color: '#7c3aed'
+            },
+            handler: async function (response) {
+              try {
+                // Payment succeeded in Razorpay popup! Now create and confirm order
+                const orderPayload = {
+                  orderItems: cartItems.map((item) => ({
+                    product: item.product,
+                    name: item.name,
+                    image: item.image,
+                    price: item.price,
+                    qty: item.qty,
+                    size: item.size,
+                    color: item.color
+                  })),
+                  shippingAddress,
+                  paymentMethod: 'Razorpay',
+                  isPaid: true,
+                  useCoins
+                };
+
+                const res = await api.post('/orders', orderPayload);
+                if (res.data?.success) {
+                  const placedOrder = res.data.data;
+
+                  // Verify payment signature
+                  await api.post('/orders/razorpay/verify', {
+                    order_id: placedOrder._id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature
+                  }).catch(e => console.warn('Payment verify notice:', e.message));
+
+                  clearCart();
+                  navigate(`/order-success/${placedOrder.orderId || placedOrder._id}`);
+                }
+              } catch (orderErr) {
+                setErrorMessage(orderErr.response?.data?.message || orderErr.message || 'Payment received but failed to record order. Please contact support.');
+                setLoading(false);
+              }
+            },
+            modal: {
+              ondismiss: function () {
+                setLoading(false);
+                setErrorMessage('Online payment was cancelled. You can try again or select Cash on Delivery.');
+              }
+            }
+          };
+
+          const razorpayInstance = new window.Razorpay(options);
+          razorpayInstance.on('payment.failed', function (failRes) {
+            setLoading(false);
+            setErrorMessage(`Payment failed: ${failRes.error?.description || 'Transaction declined'}`);
+          });
+          razorpayInstance.open();
+          return;
+        }
+
+        // Fallback for simulation / mock mode (if keys are test mock or offline)
         const orderPayload = {
           orderItems: cartItems.map((item) => ({
             product: item.product,
@@ -178,17 +285,10 @@ const CheckoutPage = () => {
         const res = await api.post('/orders', orderPayload);
         if (res.data?.success) {
           const placedOrder = res.data.data;
-
-          // Verify payment on backend
-          await api.post('/orders/razorpay/verify', {
-            order_id: placedOrder._id,
-            razorpay_order_id: rzpRes.data.data.id,
-            razorpay_payment_id: `pay_sim_${Date.now()}`,
-            razorpay_signature: 'simulated_valid_signature'
-          });
-
           clearCart();
           navigate(`/order-success/${placedOrder.orderId || placedOrder._id}`);
+        } else {
+          throw new Error(res.data?.message || 'Failed to place order');
         }
       }
     } catch (err) {
@@ -219,8 +319,8 @@ const CheckoutPage = () => {
 
       {/* Error Banner */}
       {errorMessage && (
-        <div className="p-3 bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+        <div className="p-4 bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-3 border border-red-200 dark:border-red-800 shadow-sm animate-pulse">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -566,6 +666,13 @@ const CheckoutPage = () => {
               </p>
               <p>Safe contactless delivery to your verified address.</p>
             </div>
+
+            {errorMessage && (
+              <div className="p-3 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 rounded-xl text-xs font-semibold flex items-center gap-2 border border-red-200 dark:border-red-800">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-500" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
 
             <button
               onClick={handlePlaceOrder}

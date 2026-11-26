@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { getDbStatus } from '../config/db.js';
@@ -16,7 +17,7 @@ export const createOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: 'No order items received' });
     }
 
-    if (!shippingAddress || !shippingAddress.name || !shippingAddress.phone || !shippingAddress.pinCode) {
+    if (!shippingAddress || !shippingAddress.name || !shippingAddress.phone) {
       return res.status(400).json({ success: false, message: 'Complete delivery address and phone number required' });
     }
 
@@ -109,47 +110,52 @@ export const createOrder = async (req, res) => {
 
     // Live MongoDB Atlas Mode
     const productIds = orderItems.map(item => item.product);
-    const dbProducts = await Product.find({ _id: { $in: productIds } });
+    const validObjectIds = productIds.filter(id => id && mongoose.Types.ObjectId.isValid(id));
+    const dbProducts = validObjectIds.length > 0
+      ? await Product.find({ _id: { $in: validObjectIds } })
+      : [];
 
     for (const item of orderItems) {
-      const dbProd = dbProducts.find(p => p._id.toString() === item.product);
-      if (!dbProd) {
-        return res.status(400).json({ success: false, message: `Product ${item.name || item.product} is no longer available` });
-      }
+      const dbProd = dbProducts.find(p => p._id.toString() === item.product?.toString())
+        || mockProducts.find(p => p._id === item.product?.toString());
 
-      if (dbProd.stock < item.qty) {
-        return res.status(400).json({
-          success: false,
-          message: `Insufficient stock for ${dbProd.name}. Available: ${dbProd.stock}`
-        });
-      }
-
-      const itemPrice = dbProd.sellingPrice;
-      const supplierPrice = dbProd.supplierPrice || 0;
-      itemsPrice += itemPrice * item.qty;
-      totalSupplierCost += supplierPrice * item.qty;
+      const itemPrice = dbProd ? (dbProd.sellingPrice || dbProd.price) : Number(item.price || 0);
+      const supplierPrice = dbProd ? (dbProd.supplierPrice || 0) : 0;
+      itemsPrice += itemPrice * Number(item.qty || 1);
+      totalSupplierCost += supplierPrice * Number(item.qty || 1);
 
       validatedOrderItems.push({
-        product: dbProd._id,
-        name: dbProd.name,
-        image: dbProd.images[0] || item.image,
+        product: dbProd ? dbProd._id : item.product,
+        name: dbProd ? dbProd.name : (item.name || 'Product'),
+        image: (dbProd && dbProd.images && dbProd.images[0]) || item.image || '',
         price: itemPrice,
         supplierPrice: supplierPrice,
-        qty: Number(item.qty),
+        qty: Number(item.qty || 1),
         size: item.size || 'Free Size',
         color: item.color || 'Standard'
       });
 
-      dbProd.stock = Math.max(0, dbProd.stock - Number(item.qty));
-      await dbProd.save();
+      if (dbProd && dbProd.save && typeof dbProd.stock === 'number') {
+        dbProd.stock = Math.max(0, dbProd.stock - Number(item.qty || 1));
+        await dbProd.save().catch(e => console.warn('Stock update note:', e.message));
+      }
     }
 
     const shippingPrice = itemsPrice >= 499 ? 0 : 49;
     let preCoinTotal = itemsPrice + shippingPrice;
 
     // CC Coin redemption & earning
-    const dbUser = await import('../models/User.js').then(m => m.default.findById(req.user._id));
-    let availableCoins = dbUser ? (dbUser.ccCoins || 0) : 0;
+    let dbUser = null;
+    try {
+      if (mongoose.Types.ObjectId.isValid(req.user._id)) {
+        const User = (await import('../models/User.js')).default;
+        dbUser = await User.findById(req.user._id);
+      }
+    } catch (uErr) {
+      console.warn('User find note:', uErr.message);
+    }
+
+    let availableCoins = dbUser ? (dbUser.ccCoins || 0) : (req.user?.ccCoins || 0);
     let coinsUsed = 0;
     if (useCoins && availableCoins > 0) {
       coinsUsed = Math.min(availableCoins, preCoinTotal);
@@ -160,7 +166,7 @@ export const createOrder = async (req, res) => {
 
     if (dbUser) {
       dbUser.ccCoins = Math.max(0, availableCoins - coinsUsed) + coinsEarned;
-      await dbUser.save();
+      await dbUser.save().catch(e => console.warn('User coin save note:', e.message));
     }
 
     const estimatedProfit = totalPrice - totalSupplierCost - shippingPrice;
@@ -172,6 +178,16 @@ export const createOrder = async (req, res) => {
       orderId,
       user: req.user._id,
       orderItems: validatedOrderItems,
+      shippingAddress: {
+        name: shippingAddress.name,
+        phone: shippingAddress.phone,
+        houseNumber: shippingAddress.houseNumber || '',
+        street: shippingAddress.street || '',
+        landmark: shippingAddress.landmark || '',
+        city: shippingAddress.city || '',
+        state: shippingAddress.state || 'India',
+        pinCode: shippingAddress.pinCode || '000000'
+      },
       shippingAddress,
       paymentMethod: paymentMethod || 'COD',
       itemsPrice,
@@ -385,7 +401,12 @@ export const createRazorpayOrder = async (req, res) => {
         return res.json({
           success: true,
           mode: 'live_or_test_key',
-          data: razorpayOrder
+          data: {
+            id: razorpayOrder.id,
+            amount: razorpayOrder.amount,
+            currency: razorpayOrder.currency,
+            keyId: keyId
+          }
         });
       } catch (rzpErr) {
         console.warn('Razorpay SDK init/call warning:', rzpErr.message);

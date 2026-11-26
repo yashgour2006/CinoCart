@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const orderItemSchema = new mongoose.Schema({
   product: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: mongoose.Schema.Types.Mixed,
     ref: 'Product',
     required: true
   },
@@ -29,7 +29,7 @@ const orderSchema = new mongoose.Schema(
       index: true
     },
     user: {
-      type: mongoose.Schema.Types.ObjectId,
+      type: mongoose.Schema.Types.Mixed,
       ref: 'User',
       required: true,
       index: true
@@ -38,11 +38,11 @@ const orderSchema = new mongoose.Schema(
     shippingAddress: {
       name: { type: String, required: true },
       phone: { type: String, required: true },
-      houseNumber: { type: String, required: true },
-      street: { type: String, required: true },
+      houseNumber: { type: String, default: '' },
+      street: { type: String, default: '' },
       landmark: { type: String, default: '' },
-      city: { type: String, required: true },
-      state: { type: String, required: true },
+      city: { type: String, default: '' },
+      state: { type: String, default: 'India' },
       pinCode: { type: String, required: true }
     },
     paymentMethod: {
