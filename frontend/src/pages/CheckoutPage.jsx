@@ -288,6 +288,24 @@ const CheckoutPage = () => {
         const keyId = rzpData?.keyId;
         console.log('[Checkout] Razorpay order created:', rzpData);
 
+        // Detect if using live keys on localhost (won't work - requires HTTPS)
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        const isLiveKey = keyId?.startsWith('rzp_live_');
+        
+        if (isLocalhost && isLiveKey) {
+          const errorMsg = 'Live Razorpay keys require HTTPS.\n\n' +
+            'For local development:\n' +
+            '1. Use ngrok HTTPS tunnel: `ngrok http 5173` then update VITE_API_BASE_URL\n' +
+            '2. OR use Razorpay TEST keys (rzp_test_...) in backend/.env\n' +
+            '3. OR switch to "Cash on Delivery" option';
+          
+          console.warn('[Checkout] Live key on localhost:', errorMsg);
+          setErrorMessage(errorMsg);
+          setRazorpayLoadError('Live keys need HTTPS. Use ngrok or test keys.');
+          setLoading(false);
+          return;
+        }
+
         // If real Razorpay key is present and script loaded, open the official Razorpay Checkout popup
         if (keyId && keyId.startsWith('rzp_') && isScriptLoaded && window.Razorpay) {
           console.log('[Checkout] Opening Razorpay checkout with key:', keyId);
