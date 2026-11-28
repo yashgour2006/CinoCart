@@ -11,7 +11,8 @@ import {
   ArrowRight,
   Phone,
   Lock,
-  ChevronLeft
+  ChevronLeft,
+  RotateCcw
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -21,15 +22,21 @@ import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } f
 // Helper to dynamically load official Razorpay Checkout SDK
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
+      // If already loaded globally (from index.html preload)
       if (window.Razorpay) {
+        setRazorpayScriptReady(true);
         resolve(true);
         return;
       }
       const script = document.createElement('script');
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
+      script.onload = () => {
+        setRazorpayScriptReady(true);
+        resolve(true);
+      };
       script.onerror = () => {
         console.error('Failed to load Razorpay script');
+        setRazorpayLoadError('Script blocked by ad blocker or network issue');
         resolve(false);
       };
       document.body.appendChild(script);
@@ -38,6 +45,7 @@ import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } f
       setTimeout(() => {
         if (!window.Razorpay) {
           console.error('Razorpay script load timeout');
+          setRazorpayLoadError('Payment gateway load timeout');
           resolve(false);
         }
       }, 10000);
@@ -73,10 +81,25 @@ const CheckoutPage = () => {
     isDefault: true
   });
 
-  // Payment Method: 'COD' or 'Razorpay'
-  const [paymentMethod, setPaymentMethod] = useState('COD');
+  // Payment Method: 'COD' or 'Razorpay' - Online payment primary
+  const [paymentMethod, setPaymentMethod] = useState('Razorpay');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [razorpayScriptReady, setRazorpayScriptReady] = useState(false);
+  const [razorpayLoadError, setRazorpayLoadError] = useState(null);
+
+  // Preload Razorpay script on mount for faster payment initialization
+  useEffect(() => {
+    if (!window.Razorpay) {
+      loadRazorpayScript().then(success => {
+        if (!success) {
+          setRazorpayLoadError('Payment gateway may be blocked by ad blocker. Click Retry or use COD.');
+        }
+      });
+    } else {
+      setRazorpayScriptReady(true);
+    }
+  }, []);
 
   // CC Coins Redemption
   const userCoins = user?.ccCoins || 0;
@@ -318,15 +341,19 @@ const CheckoutPage = () => {
           return;
         }
 
-        // Script failed to load or Razorpay not available - show error to user
-        const errorMsg = !isScriptLoaded 
-          ? 'Unable to load payment gateway. Please disable ad blocker or try again.'
-          : !window.Razorpay
-            ? 'Payment gateway not available. Please refresh the page and try again.'
-            : 'Payment configuration error. Please contact support.';
+        // Script failed to load or Razorpay not available - show error to user with retry option
+        const isAdBlocked = !isScriptLoaded || !window.Razorpay;
+        const errorMsg = isAdBlocked
+          ? 'Payment gateway blocked by ad blocker or network issue.\n\n' +
+            'To complete online payment:\n' +
+            '1. Disable ad blocker for this site, OR\n' +
+            '2. Click "Retry Payment" below, OR\n' +
+            '3. Switch to "Cash on Delivery" option'
+          : 'Payment configuration error. Please contact support.';
         
-        console.warn('[Checkout] Falling back to simulation mode. keyId:', keyId, 'scriptLoaded:', isScriptLoaded, 'window.Razorpay:', !!window.Razorpay);
+        console.warn('[Checkout] Razorpay unavailable. keyId:', keyId, 'scriptLoaded:', isScriptLoaded, 'window.Razorpay:', !!window.Razorpay, 'adBlocked:', isAdBlocked);
         setErrorMessage(errorMsg);
+        setRazorpayLoadError(isAdBlocked ? 'Payment gateway blocked. Click Retry or use COD.' : 'Payment gateway unavailable');
         setLoading(false);
         return;
 
@@ -588,7 +615,59 @@ const CheckoutPage = () => {
               <CreditCard className="w-4 h-4 text-violet-600" /> 2. Payment Method
             </h2>
 
-            {/* Option 1: Cash on Delivery (COD) - Recommended */}
+            {/* Option 1: Online Payment (Razorpay) - PRIMARY */}
+            <div
+              onClick={() => { setPaymentMethod('Razorpay'); setErrorMessage(''); setRazorpayLoadError(null); }}
+              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 relative ${
+                paymentMethod === 'Razorpay'
+                  ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20'
+                  : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white">
+                PRIMARY
+              </div>
+              <div className="w-5 h-5 rounded-full border-2 border-purple-600 flex items-center justify-center mt-0.5 flex-shrink-0">
+                {paymentMethod === 'Razorpay' && <div className="w-2.5 h-2.5 bg-purple-600 rounded-full" />}
+              </div>
+              <div className="flex-1 space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-900 dark:text-white">Online Payment (UPI, Cards, Netbanking)</span>
+                  <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                    Instant Confirmation
+                  </span>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Pay securely via Razorpay. Fast, secure, instant order confirmation.
+                </p>
+              </div>
+            </div>
+
+            {/* Razorpay Load Error & Retry */}
+            {(razorpayLoadError || (razorpayScriptReady === false && paymentMethod === 'Razorpay')) && (
+              <div className="p-4 rounded-xl bg-violet-50/50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-violet-800 dark:text-violet-200">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{razorpayLoadError || 'Payment gateway loading... Please wait or retry.'}</span>
+                </div>
+                <button
+                  onClick={async () => {
+                    setRazorpayLoadError(null);
+                    setErrorMessage('');
+                    const loaded = await loadRazorpayScript();
+                    if (!loaded) {
+                      setRazorpayLoadError('Payment gateway blocked by ad blocker. Try disabling it or use COD.');
+                    }
+                  }}
+                  className="px-3 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg flex items-center gap-1"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Retry Payment Gateway
+                </button>
+              </div>
+            )}
+
+            {/* Option 2: Cash on Delivery (COD) */}
             <div
               onClick={() => setPaymentMethod('COD')}
               className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
@@ -603,37 +682,12 @@ const CheckoutPage = () => {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-gray-900 dark:text-white">Cash on Delivery (COD)</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
-                    Recommended
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                    Alternative
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   Pay cash or UPI directly to the courier agent when your package arrives at your doorstep.
-                </p>
-              </div>
-            </div>
-
-            {/* Option 2: Razorpay Online Payment */}
-            <div
-              onClick={() => setPaymentMethod('Razorpay')}
-              className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 ${
-                paymentMethod === 'Razorpay'
-                  ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20'
-                  : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
-              }`}
-            >
-              <div className="w-5 h-5 rounded-full border-2 border-purple-600 flex items-center justify-center mt-0.5 flex-shrink-0">
-                {paymentMethod === 'Razorpay' && <div className="w-2.5 h-2.5 bg-purple-600 rounded-full" />}
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-900 dark:text-white">Online Payment (UPI, Cards, Netbanking)</span>
-                  <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
-                    Instant Confirmation
-                  </span>
-                </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Pay securely via Razorpay test/live gateway.
                 </p>
               </div>
             </div>
