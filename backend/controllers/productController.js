@@ -108,14 +108,14 @@ export const getProducts = async (req, res) => {
 };
 
 // @desc    Fetch single product by ID or Slug
-// @route   GET /api/products/:identifier
+// @route   GET /api/products/:id
 // @access  Public
 export const getProductByIdOrSlug = async (req, res) => {
   try {
-    const { identifier } = req.params;
+    const { id } = req.params;
 
     if (!getDbStatus()) {
-      const product = mockProducts.find(p => p._id === identifier || p.slug === identifier);
+      const product = mockProducts.find(p => p._id === id || p.slug === id);
       if (!product) {
         return res.status(404).json({ success: false, message: 'Product not found' });
       }
@@ -129,11 +129,11 @@ export const getProductByIdOrSlug = async (req, res) => {
     }
 
     let product;
-    if (identifier.match(/^[0-9a-fA-F]{24}$/)) {
-      product = await Product.findById(identifier);
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      product = await Product.findById(id);
     }
     if (!product) {
-      product = await Product.findOne({ slug: identifier });
+      product = await Product.findOne({ slug: id });
     }
 
     if (!product) {

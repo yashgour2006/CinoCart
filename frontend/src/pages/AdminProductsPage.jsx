@@ -8,7 +8,8 @@ import {
   DollarSign,
   TrendingUp,
   RotateCcw,
-  Edit2
+  Edit2,
+  X
 } from 'lucide-react';
 import AdminSidebar from '../components/AdminSidebar';
 import MeeshoImportModal from '../components/MeeshoImportModal';

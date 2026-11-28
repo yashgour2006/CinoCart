@@ -19,7 +19,7 @@ router.route('/')
 
 router.get('/curated/sections', getCuratedSections);
 
-router.route('/:identifier')
+router.route('/:id')
   .get(getProductByIdOrSlug)
   .put(protect, admin, updateProduct)
   .delete(protect, admin, deleteProduct);
