@@ -1,7 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
@@ -17,6 +16,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminProductsPage from './pages/AdminProductsPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import AdminCustomersPage from './pages/AdminCustomersPage';
+import AdminCategoriesPage from './pages/AdminCategoriesPage';
 import {
   PrivacyPolicy,
   TermsConditions,
@@ -145,14 +145,20 @@ function App() {
               </AdminRoute>
             }
           />
+          <Route
+            path="/admin/categories"
+            element={
+              <AdminRoute>
+                <AdminCategoriesPage />
+              </AdminRoute>
+            }
+          />
 
           {/* Fallback */}
 <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+</Routes>
         </main>
       </div>
-
-      <Footer />
     </div>
   );
 }
