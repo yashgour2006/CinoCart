@@ -7,7 +7,8 @@ import {
   Trash2,
   DollarSign,
   TrendingUp,
-  RotateCcw
+  RotateCcw,
+  Edit2
 } from 'lucide-react';
 import AdminSidebar from '../components/AdminSidebar';
 import MeeshoImportModal from '../components/MeeshoImportModal';
@@ -20,6 +21,8 @@ const AdminProductsPage = () => {
   const [search, setSearch] = useState('');
   const [showImportModal, setShowImportModal] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editForm, setEditForm] = useState({});
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -55,6 +58,59 @@ const AdminProductsPage = () => {
       }
     } catch (err) {
       setStatusMsg({ type: 'error', text: err.response?.data?.message || 'Error deleting product' });
+    }
+  };
+
+  const handleEdit = (prod) => {
+    setEditingProduct(prod);
+    setEditForm({
+      name: prod.name,
+      description: prod.description,
+      category: prod.category,
+      sellingPrice: prod.sellingPrice,
+      supplierPrice: prod.supplierPrice,
+      mrp: prod.mrp,
+      stock: prod.stock,
+      sizes: (prod.sizes || []).join(', '),
+      colors: (prod.colors || []).join(', '),
+      meeshoUrl: prod.meeshoUrl || '',
+      meeshoProductId: prod.meeshoProductId || '',
+      sku: prod.sku,
+      isFeatured: prod.isFeatured,
+      isTrending: prod.isTrending,
+      isBestSeller: prod.isBestSeller,
+      isNewArrival: prod.isNewArrival,
+      shippingCharge: prod.shippingCharge || 0
+    });
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingProduct) return;
+    try {
+      const formData = {
+        ...editForm,
+        sizes: editForm.sizes.split(',').map(s => s.trim()).filter(Boolean),
+        colors: editForm.colors.split(',').map(c => c.trim()).filter(Boolean),
+        sellingPrice: Number(editForm.sellingPrice),
+        supplierPrice: Number(editForm.supplierPrice),
+        mrp: Number(editForm.mrp),
+        stock: Number(editForm.stock),
+        shippingCharge: Number(editForm.shippingCharge),
+        isFeatured: Boolean(editForm.isFeatured),
+        isTrending: Boolean(editForm.isTrending),
+        isBestSeller: Boolean(editForm.isBestSeller),
+        isNewArrival: Boolean(editForm.isNewArrival)
+      };
+      const res = await api.put(`/products/${editingProduct._id}`, formData);
+      if (res.data?.success) {
+        setStatusMsg({ type: 'success', text: 'Product updated successfully' });
+        setProducts(products.map(p => p._id === editingProduct._id ? { ...p, ...res.data.data } : p));
+        setEditingProduct(null);
+        setEditForm({});
+        setTimeout(() => setStatusMsg(null), 3000);
+      }
+    } catch (err) {
+      setStatusMsg({ type: 'error', text: err.response?.data?.message || 'Error updating product' });
     }
   };
 
@@ -191,6 +247,13 @@ const AdminProductsPage = () => {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
+                            onClick={() => handleEdit(prod)}
+                            className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40 mr-1"
+                            title="Edit Product"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button
                             onClick={() => handleDelete(prod._id, prod.name)}
                             className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40"
                             title="Delete Product"
@@ -220,6 +283,209 @@ const AdminProductsPage = () => {
         onClose={() => setShowImportModal(false)}
         onProductCreated={fetchProducts}
       />
+
+      {/* Edit Product Modal */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-gray-800 rounded-3xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl animate-in zoom-in duration-200">
+            <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between sticky top-0 bg-white dark:bg-gray-800 rounded-t-3xl z-10">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Edit Product</h2>
+              <button
+                onClick={() => { setEditingProduct(null); setEditForm({}); }}
+                className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Product Name *</label>
+                  <input
+                    type="text"
+                    value={editForm.name}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Category *</label>
+                  <select
+                    value={editForm.category}
+                    onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    required
+                  >
+                    <option value="Ethnic Wear">Ethnic Wear</option>
+                    <option value="Western Wear">Western Wear</option>
+                    <option value="Men's Fashion">Men's Fashion</option>
+                    <option value="Electronics & Gadgets">Electronics & Gadgets</option>
+                    <option value="Home & Kitchen">Home & Kitchen</option>
+                    <option value="Jewellery & Accessories">Jewellery & Accessories</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Selling Price (₹) *</label>
+                  <input
+                    type="number"
+                    value={editForm.sellingPrice}
+                    onChange={(e) => setEditForm({ ...editForm, sellingPrice: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    required
+                    min="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Supplier Price (₹) *</label>
+                  <input
+                    type="number"
+                    value={editForm.supplierPrice}
+                    onChange={(e) => setEditForm({ ...editForm, supplierPrice: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    required
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">MRP (₹)</label>
+                  <input
+                    type="number"
+                    value={editForm.mrp}
+                    onChange={(e) => setEditForm({ ...editForm, mrp: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    min="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Stock *</label>
+                  <input
+                    type="number"
+                    value={editForm.stock}
+                    onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    required
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Sizes (comma separated)</label>
+                  <input
+                    type="text"
+                    value={editForm.sizes}
+                    onChange={(e) => setEditForm({ ...editForm, sizes: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    placeholder="e.g. S, M, L, XL"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Colors (comma separated)</label>
+                  <input
+                    type="text"
+                    value={editForm.colors}
+                    onChange={(e) => setEditForm({ ...editForm, colors: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    placeholder="e.g. Red, Blue, Black"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                  <textarea
+                    value={editForm.description}
+                    onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                    rows={3}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Meesho URL</label>
+                  <input
+                    type="url"
+                    value={editForm.meeshoUrl}
+                    onChange={(e) => setEditForm({ ...editForm, meeshoUrl: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    placeholder="https://www.meesho.com/..."
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">SKU</label>
+                  <input
+                    type="text"
+                    value={editForm.sku}
+                    onChange={(e) => setEditForm({ ...editForm, sku: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Shipping Charge (₹)</label>
+                  <input
+                    type="number"
+                    value={editForm.shippingCharge}
+                    onChange={(e) => setEditForm({ ...editForm, shippingCharge: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-4 pt-2 border-t border-gray-100 dark:border-gray-700">
+                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <input
+                    type="checkbox"
+                    checked={editForm.isFeatured}
+                    onChange={(e) => setEditForm({ ...editForm, isFeatured: e.target.checked })}
+                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                  />
+                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Featured</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <input
+                    type="checkbox"
+                    checked={editForm.isTrending}
+                    onChange={(e) => setEditForm({ ...editForm, isTrending: e.target.checked })}
+                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                  />
+                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Trending</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <input
+                    type="checkbox"
+                    checked={editForm.isBestSeller}
+                    onChange={(e) => setEditForm({ ...editForm, isBestSeller: e.target.checked })}
+                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                  />
+                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Best Seller</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <input
+                    type="checkbox"
+                    checked={editForm.isNewArrival}
+                    onChange={(e) => setEditForm({ ...editForm, isNewArrival: e.target.checked })}
+                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                  />
+                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">New Arrival</span>
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                <button
+                  onClick={() => { setEditingProduct(null); setEditForm({}); }}
+                  className="px-4 py-2 text-xs font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleSaveEdit}
+                  className="px-4 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

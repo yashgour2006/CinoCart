@@ -82,6 +82,14 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    pendingCoins: {
+      type: Number,
+      default: 0
+    },
+    coinsAwarded: {
+      type: Boolean,
+      default: false
+    },
     totalPrice: {
       type: Number,
       required: true,
@@ -156,6 +164,10 @@ const orderSchema = new mongoose.Schema(
     returnReason: {
       type: String,
       default: ''
+    },
+    // Custom delivery date set by admin
+    deliveryDate: {
+      type: Date
     },
     statusTimeline: [statusTimelineSchema]
   },

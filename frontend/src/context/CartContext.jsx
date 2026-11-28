@@ -2,6 +2,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const CartContext = createContext();
 
+// Maximum quantity allowed per product in cart
+const MAX_QTY_PER_PRODUCT = 10;
+
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
     try {
@@ -26,10 +29,12 @@ export const CartProvider = ({ children }) => {
       if (existingIndex > -1) {
         const updated = [...prev];
         const newQty = updated[existingIndex].qty + qty;
-        // Limit by available stock
-        updated[existingIndex].qty = Math.min(newQty, product.stock || 50);
+        // Limit by available stock AND max qty per product
+        const maxAllowed = Math.min(product.stock || 50, MAX_QTY_PER_PRODUCT);
+        updated[existingIndex].qty = Math.min(newQty, maxAllowed);
         return updated;
       } else {
+        const maxAllowed = Math.min(product.stock || 50, MAX_QTY_PER_PRODUCT);
         return [
           ...prev,
           {
@@ -41,7 +46,7 @@ export const CartProvider = ({ children }) => {
             mrp: product.mrp || Math.round(product.sellingPrice * 1.5),
             supplierPrice: product.supplierPrice || 0,
             stock: product.stock || 50,
-            qty: Math.min(qty, product.stock || 50),
+            qty: Math.min(qty, maxAllowed),
             size,
             color
           }
@@ -66,7 +71,9 @@ export const CartProvider = ({ children }) => {
     setCartItems(prev =>
       prev.map(item => {
         if (item.product === productId && item.size === size && item.color === color) {
-          return { ...item, qty: Math.min(newQty, item.stock) };
+          // Limit by available stock AND max qty per product
+          const maxAllowed = Math.min(item.stock, MAX_QTY_PER_PRODUCT);
+          return { ...item, qty: Math.min(newQty, maxAllowed) };
         }
         return item;
       })
@@ -83,8 +90,8 @@ export const CartProvider = ({ children }) => {
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.qty, 0);
   const totalMrp = cartItems.reduce((acc, item) => acc + (item.mrp || item.price) * item.qty, 0);
   const totalSavings = Math.max(0, totalMrp - subtotal);
-  // Free delivery threshold ₹499
-  const shippingCharge = subtotal >= 499 || subtotal === 0 ? 0 : 49;
+  // Free delivery for all products
+  const shippingCharge = 0;
   const totalAmount = subtotal + shippingCharge;
 
   return (

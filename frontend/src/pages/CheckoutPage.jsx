@@ -19,19 +19,30 @@ import api from '../services/api';
 import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } from '../utils/formatters';
 
 // Helper to dynamically load official Razorpay Checkout SDK
-const loadRazorpayScript = () => {
-  return new Promise((resolve) => {
-    if (window.Razorpay) {
-      resolve(true);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-};
+  const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => {
+        console.error('Failed to load Razorpay script');
+        resolve(false);
+      };
+      document.body.appendChild(script);
+      
+      // Timeout after 10 seconds
+      setTimeout(() => {
+        if (!window.Razorpay) {
+          console.error('Razorpay script load timeout');
+          resolve(false);
+        }
+      }, 10000);
+    });
+  };
 
 const CheckoutPage = () => {
   const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
@@ -73,6 +84,45 @@ const CheckoutPage = () => {
   const coinsDiscount = useCoins ? Math.min(userCoins, totalAmount) : 0;
   const finalPayable = Math.max(0, totalAmount - coinsDiscount);
   const coinsToEarn = Math.floor(finalPayable / 100) * 10;
+
+  const INDIAN_STATES = [
+    'Andhra Pradesh',
+    'Arunachal Pradesh',
+    'Assam',
+    'Bihar',
+    'Chhattisgarh',
+    'Goa',
+    'Gujarat',
+    'Haryana',
+    'Himachal Pradesh',
+    'Jharkhand',
+    'Karnataka',
+    'Kerala',
+    'Madhya Pradesh',
+    'Maharashtra',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Odisha',
+    'Punjab',
+    'Rajasthan',
+    'Sikkim',
+    'Tamil Nadu',
+    'Telangana',
+    'Tripura',
+    'Uttar Pradesh',
+    'Uttarakhand',
+    'West Bengal',
+    'Andaman and Nicobar Islands',
+    'Chandigarh',
+    'Dadra and Nagar Haveli and Daman and Diu',
+    'Delhi',
+    'Jammu and Kashmir',
+    'Ladakh',
+    'Lakshadweep',
+    'Puducherry'
+  ];
 
   // Pre-fill user data
   useEffect(() => {
@@ -181,6 +231,7 @@ const CheckoutPage = () => {
       else if (paymentMethod === 'Razorpay') {
         // Load official Razorpay checkout script
         const isScriptLoaded = await loadRazorpayScript();
+        console.log('[Checkout] Razorpay script loaded:', isScriptLoaded, 'window.Razorpay:', !!window.Razorpay);
 
         // Create backend Razorpay order
         const rzpRes = await api.post('/orders/razorpay/create', { amount: finalPayable });
@@ -190,9 +241,11 @@ const CheckoutPage = () => {
 
         const rzpData = rzpRes.data.data;
         const keyId = rzpData?.keyId;
+        console.log('[Checkout] Razorpay order created:', rzpData);
 
         // If real Razorpay key is present and script loaded, open the official Razorpay Checkout popup
         if (keyId && keyId.startsWith('rzp_') && isScriptLoaded && window.Razorpay) {
+          console.log('[Checkout] Opening Razorpay checkout with key:', keyId);
           const options = {
             key: keyId,
             amount: rzpData.amount,
@@ -264,6 +317,18 @@ const CheckoutPage = () => {
           razorpayInstance.open();
           return;
         }
+
+        // Script failed to load or Razorpay not available - show error to user
+        const errorMsg = !isScriptLoaded 
+          ? 'Unable to load payment gateway. Please disable ad blocker or try again.'
+          : !window.Razorpay
+            ? 'Payment gateway not available. Please refresh the page and try again.'
+            : 'Payment configuration error. Please contact support.';
+        
+        console.warn('[Checkout] Falling back to simulation mode. keyId:', keyId, 'scriptLoaded:', isScriptLoaded, 'window.Razorpay:', !!window.Razorpay);
+        setErrorMessage(errorMsg);
+        setLoading(false);
+        return;
 
         // Fallback for simulation / mock mode (if keys are test mock or offline)
         const orderPayload = {
@@ -476,7 +541,7 @@ const CheckoutPage = () => {
                       onChange={(e) => setAddressData({ ...addressData, state: e.target.value })}
                       className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
                     >
-                      {['Andhra Pradesh', 'Delhi', 'Gujarat', 'Karnataka', 'Maharashtra', 'Rajasthan', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'West Bengal'].map((st) => (
+                      {INDIAN_STATES.map((st) => (
                         <option key={st} value={st}>{st}</option>
                       ))}
                     </select>

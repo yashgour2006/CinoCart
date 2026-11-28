@@ -7,6 +7,10 @@ import path from 'path';
 import fs from 'fs';
 import rateLimit from 'express-rate-limit';
 
+// Load environment variables FIRST
+dotenv.config();
+dotenv.config({ path: './backend/.env' });
+
 import connectDB, { getDbStatus } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
@@ -15,10 +19,6 @@ import categoryRoutes from './routes/categoryRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
-
-// Load environment variables
-dotenv.config();
-dotenv.config({ path: './backend/.env' });
 
 // Connect to MongoDB (optional – app works with mock data if DB is unavailable)
 connectDB();

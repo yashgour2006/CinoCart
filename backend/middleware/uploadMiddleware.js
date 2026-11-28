@@ -1,56 +1,42 @@
+import { v2 as cloudinary } from 'cloudinary';
+import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
+import dotenv from 'dotenv';
 import path from 'path';
-import fs from 'fs';
+import { fileURLToPath } from 'url';
 
-// Ensure uploads folder exists
-const uploadDir = path.resolve('uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-// Storage engine
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, 'uploads/');
-  },
-  filename(req, file, cb) {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
-  }
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-// File validation filter for images
-const imageFilter = (req, file, cb) => {
-  const allowedTypes = /jpg|jpeg|png|webp|svg/;
-  const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
-  const mime = file.mimetype;
+console.log('Cloudinary config:', {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY ? 'SET' : 'MISSING',
+  api_secret: process.env.CLOUDINARY_API_SECRET ? 'SET' : 'MISSING'
+});
 
-  if (allowedTypes.test(ext) && (mime.includes('image') || mime.includes('svg'))) {
-    cb(null, true);
-  } else {
-    cb(new Error('Only image files (jpg, jpeg, png, webp, svg) are allowed!'), false);
-  }
-};
-
-// File validation filter for CSV / Excel
-const csvFilter = (req, file, cb) => {
-  const ext = path.extname(file.originalname).toLowerCase();
-  if (ext === '.csv' || ext === '.txt') {
-    cb(null, true);
-  } else {
-    cb(new Error('Only .csv files are supported for bulk product import!'), false);
-  }
-};
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: 'cinocart/products',
+    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+    transformation: [{ width: 800, height: 800, crop: 'limit', quality: 'auto' }],
+  },
+});
 
 export const uploadImage = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
-  fileFilter: imageFilter
+  limits: { fileSize: 5 * 1024 * 1024 },
 });
 
 export const uploadCSV = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
-  fileFilter: csvFilter
+  limits: { fileSize: 10 * 1024 * 1024 },
 });

@@ -4,6 +4,8 @@ import {
   getAnalyticsCharts,
   getAllOrders,
   updateOrderStatus,
+  setDeliveryDate,
+  awardPendingCoins,
   getAllCustomers,
   importProductsCSV,
   meeshoUrlAssistant
@@ -20,6 +22,8 @@ router.get('/dashboard/stats', getDashboardStats);
 router.get('/analytics', getAnalyticsCharts);
 router.get('/orders', getAllOrders);
 router.put('/orders/:id/status', updateOrderStatus);
+router.put('/orders/:id/delivery-date', setDeliveryDate);
+router.post('/orders/award-pending-coins', awardPendingCoins);
 router.get('/customers', getAllCustomers);
 
 // Meesho dropshipping import assistants

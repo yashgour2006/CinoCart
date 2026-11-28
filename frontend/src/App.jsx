@@ -53,7 +53,8 @@ function App() {
       <Navbar />
 
       <div className="flex-1">
-        <Routes>
+        <main id="main-content" className="w-full">
+          <Routes>
           {/* Public Store Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/products" element={<ProductsPage />} />
@@ -146,8 +147,9 @@ function App() {
           />
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+<Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
       </div>
 
       <Footer />

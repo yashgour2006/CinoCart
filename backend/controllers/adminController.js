@@ -294,6 +294,106 @@ export const updateOrderStatus = async (req, res) => {
   }
 };
 
+// @desc    Set custom delivery date for an order
+// @route   PUT /api/admin/orders/:id/delivery-date
+// @access  Private/Admin
+export const setDeliveryDate = async (req, res) => {
+  try {
+    const { deliveryDate } = req.body;
+
+    if (!deliveryDate) {
+      return res.status(400).json({ success: false, message: 'Delivery date is required' });
+    }
+
+    if (!getDbStatus()) {
+      const order = mockOrders.find(o => o._id === req.params.id || o.orderId === req.params.id);
+      if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+
+      order.deliveryDate = new Date(deliveryDate);
+      return res.json({ success: true, data: order });
+    }
+
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    order.deliveryDate = new Date(deliveryDate);
+    order.statusTimeline.push({
+      status: order.orderStatus,
+      note: `Custom delivery date set: ${new Date(deliveryDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+      updatedAt: new Date()
+    });
+
+    const updatedOrder = await order.save();
+    res.json({ success: true, data: updatedOrder });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Award pending coins for orders past return period (7 days after delivery)
+// @route   POST /api/admin/orders/award-pending-coins
+// @access  Private/Admin
+export const awardPendingCoins = async (req, res) => {
+  try {
+    if (!getDbStatus()) {
+      let awarded = 0;
+      for (const order of mockOrders) {
+        if (order.pendingCoins && !order.coinsAwarded && order.isDelivered && order.deliveredAt) {
+          const returnPeriodEnd = new Date(order.deliveredAt);
+          returnPeriodEnd.setDate(returnPeriodEnd.getDate() + 7);
+          if (new Date() >= returnPeriodEnd) {
+            const user = mockUsers.find(u => u._id === order.user);
+            if (user) {
+              user.ccCoins = (user.ccCoins || 0) + order.pendingCoins;
+            }
+            order.coinsEarned = order.pendingCoins;
+            order.pendingCoins = 0;
+            order.coinsAwarded = true;
+            awarded++;
+          }
+        }
+      }
+      persistMockStore();
+      return res.json({ success: true, message: `Awarded coins for ${awarded} orders` });
+    }
+
+    const orders = await Order.find({
+      pendingCoins: { $gt: 0 },
+      coinsAwarded: false,
+      isDelivered: true,
+      deliveredAt: { $ne: null }
+    });
+
+    let awardedCount = 0;
+    const User = (await import('../models/User.js')).default;
+
+    for (const order of orders) {
+      const returnPeriodEnd = new Date(order.deliveredAt);
+      returnPeriodEnd.setDate(returnPeriodEnd.getDate() + 7);
+
+      if (new Date() >= returnPeriodEnd) {
+        const user = await User.findById(order.user);
+        if (user) {
+          user.ccCoins = (user.ccCoins || 0) + order.pendingCoins;
+          await user.save();
+        }
+
+        order.coinsEarned = order.pendingCoins;
+        order.pendingCoins = 0;
+        order.coinsAwarded = true;
+        await order.save();
+        awardedCount++;
+      }
+    }
+
+    res.json({ success: true, message: `Awarded coins for ${awardedCount} orders` });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Get all registered customers
 // @route   GET /api/admin/customers
 // @access  Private/Admin

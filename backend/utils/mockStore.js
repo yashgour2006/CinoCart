@@ -1,7 +1,37 @@
 // In-Memory fallback store when MongoDB Atlas connection is not yet configured in .env
 // Ensures 100% testability out of the box with zero setup hurdles
+// Persists to JSON file so data survives server restarts
 
-export const mockCategories = [
+import fs from 'fs';
+import path from 'path';
+
+const DATA_FILE = path.join(process.cwd(), 'data', 'mockStore.json');
+
+function loadMockData() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf-8'));
+      return data;
+    }
+  } catch (e) {
+    console.warn('Failed to load mock store:', e.message);
+  }
+  return null;
+}
+
+function saveMockData(data) {
+  try {
+    const dir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
+  } catch (e) {
+    console.warn('Failed to save mock store:', e.message);
+  }
+}
+
+const saved = loadMockData();
+
+export const mockCategories = saved?.categories || [
   { _id: 'cat_1', name: 'Ethnic Wear', slug: 'ethnic-wear', description: 'Sarees, Kurtis & festive attire', icon: 'Sparkles', isActive: true },
   { _id: 'cat_2', name: 'Western Wear', slug: 'western-wear', description: 'Tops, dresses & modern wear', icon: 'Shirt', isActive: true },
   { _id: 'cat_3', name: "Men's Fashion", slug: 'mens-fashion', description: 'Shoes, shirts, kurtas', icon: 'UserCheck', isActive: true },
@@ -10,7 +40,7 @@ export const mockCategories = [
   { _id: 'cat_6', name: 'Jewellery & Accessories', slug: 'jewellery', description: 'Kundan sets, earrings', icon: 'Gem', isActive: true }
 ];
 
-export const mockProducts = [
+export const mockProducts = saved?.products || [
   {
     _id: 'prod_101',
     name: 'Banarasi Soft Silk Woven Zari Saree with Blouse Piece',
@@ -245,7 +275,7 @@ export const mockProducts = [
   }
 ];
 
-export const mockUsers = [
+export const mockUsers = saved?.users || [
   {
     _id: 'user_admin',
     name: 'CinoCart Admin',
@@ -283,7 +313,7 @@ export const mockUsers = [
   }
 ];
 
-export const mockOrders = [
+export const mockOrders = saved?.orders || [
   {
     _id: 'order_1',
     orderId: 'ORD-982104',
@@ -329,3 +359,12 @@ export const mockOrders = [
     createdAt: new Date(Date.now() - 24 * 3600 * 1000).toISOString()
   }
 ];
+
+export function persistMockStore() {
+  saveMockData({
+    categories: mockCategories,
+    products: mockProducts,
+    users: mockUsers,
+    orders: mockOrders
+  });
+}

@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { getDbStatus } from '../config/db.js';
-import { mockOrders, mockProducts } from '../utils/mockStore.js';
+import { mockOrders, mockProducts, persistMockStore } from '../utils/mockStore.js';
 import { sendOrderConfirmationEmail } from '../utils/emailService.js';
 
 // @desc    Create new order with server-side price validation
@@ -47,7 +47,7 @@ export const createOrder = async (req, res) => {
         });
       }
 
-      const shippingPrice = itemsPrice >= 499 ? 0 : 49;
+const shippingPrice = 0;
       let preCoinTotal = itemsPrice + shippingPrice;
 
       // CC Coins logic: 10 CC points per 100 spent
@@ -99,6 +99,7 @@ export const createOrder = async (req, res) => {
       };
 
       mockOrders.unshift(newOrder);
+      persistMockStore();
 
       // Trigger email asynchronously (never blocks response)
       sendOrderConfirmationEmail(newOrder, req.user?.email).catch((err) =>
@@ -141,7 +142,7 @@ export const createOrder = async (req, res) => {
       }
     }
 
-    const shippingPrice = itemsPrice >= 499 ? 0 : 49;
+    const shippingPrice = 0;
     let preCoinTotal = itemsPrice + shippingPrice;
 
     // CC Coin redemption & earning
@@ -164,8 +165,11 @@ export const createOrder = async (req, res) => {
     const discountPrice = coinsUsed;
     const coinsEarned = Math.floor(totalPrice / 100) * 10;
 
+    // Coins are now pending until return period ends (7 days after delivery)
+    const pendingCoins = coinsEarned;
+
     if (dbUser) {
-      dbUser.ccCoins = Math.max(0, availableCoins - coinsUsed) + coinsEarned;
+      dbUser.ccCoins = Math.max(0, availableCoins - coinsUsed);
       await dbUser.save().catch(e => console.warn('User coin save note:', e.message));
     }
 
@@ -194,7 +198,9 @@ export const createOrder = async (req, res) => {
       shippingPrice,
       discountPrice,
       coinsUsed,
-      coinsEarned,
+      coinsEarned: 0, // Will be awarded after return period
+      pendingCoins,
+      coinsAwarded: false,
       totalPrice,
       totalSupplierCost,
       estimatedProfit,
@@ -286,6 +292,7 @@ export const cancelOrder = async (req, res) => {
         note: req.body.reason || 'Cancelled by customer',
         updatedAt: new Date()
       });
+      persistMockStore();
       return res.json({ success: true, message: 'Order cancelled successfully', data: order });
     }
 
@@ -324,6 +331,68 @@ export const cancelOrder = async (req, res) => {
   }
 };
 
+// @desc    Award pending coins for orders past return period (7 days after delivery)
+// @route   POST /api/admin/orders/award-pending-coins
+// @access  Private/Admin
+export const awardPendingCoins = async (req, res) => {
+  try {
+    if (!getDbStatus()) {
+      let awarded = 0;
+      for (const order of mockOrders) {
+        if (order.pendingCoins && !order.coinsAwarded && order.isDelivered && order.deliveredAt) {
+          const returnPeriodEnd = new Date(order.deliveredAt);
+          returnPeriodEnd.setDate(returnPeriodEnd.getDate() + 7); // 7-day return period
+          if (new Date() >= returnPeriodEnd) {
+            const user = mockUsers.find(u => u._id === order.user);
+            if (user) {
+              user.ccCoins = (user.ccCoins || 0) + order.pendingCoins;
+            }
+            order.coinsEarned = order.pendingCoins;
+            order.pendingCoins = 0;
+            order.coinsAwarded = true;
+            awarded++;
+          }
+        }
+      }
+      persistMockStore();
+      return res.json({ success: true, message: `Awarded coins for ${awarded} orders` });
+    }
+
+    const orders = await Order.find({
+      pendingCoins: { $gt: 0 },
+      coinsAwarded: false,
+      isDelivered: true,
+      deliveredAt: { $ne: null }
+    });
+
+    let awardedCount = 0;
+    const User = (await import('../models/User.js')).default;
+
+    for (const order of orders) {
+      const returnPeriodEnd = new Date(order.deliveredAt);
+      returnPeriodEnd.setDate(returnPeriodEnd.getDate() + 7); // 7-day return period
+
+      if (new Date() >= returnPeriodEnd) {
+        const user = await User.findById(order.user);
+        if (user) {
+          user.ccCoins = (user.ccCoins || 0) + order.pendingCoins;
+          await user.save();
+        }
+
+        order.coinsEarned = order.pendingCoins;
+        order.pendingCoins = 0;
+        order.coinsAwarded = true;
+        await order.save();
+        awardedCount++;
+      }
+    }
+
+    res.json({ success: true, message: `Awarded coins for ${awardedCount} orders` });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // @desc    Request return by customer (if delivered)
 // @route   PUT /api/orders/:id/return
 // @access  Private
@@ -339,6 +408,7 @@ export const requestReturn = async (req, res) => {
         note: req.body.reason || 'Return requested by customer',
         updatedAt: new Date()
       });
+      persistMockStore();
       return res.json({ success: true, message: 'Return request submitted successfully', data: order });
     }
 

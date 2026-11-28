@@ -83,6 +83,13 @@ const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 shadow-sm transition-colors duration-200">
+      {/* Skip to main content link for accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[100] bg-violet-600 text-white px-4 py-2 rounded-lg font-semibold outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+      >
+        Skip to main content
+      </a>
       {/* Top Promotional Announcement Strip */}
       <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
         <span>🚚 FREE Delivery on orders above ₹499</span>

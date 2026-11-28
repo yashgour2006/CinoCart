@@ -1,7 +1,7 @@
 import Product from '../models/Product.js';
 import Review from '../models/Review.js';
 import { getDbStatus } from '../config/db.js';
-import { mockProducts } from '../utils/mockStore.js';
+import { mockProducts, persistMockStore } from '../utils/mockStore.js';
 
 // Helper to make slug
 const createSlug = (name) => {
@@ -282,6 +282,7 @@ export const createProduct = async (req, res) => {
     if (!getDbStatus()) {
       newProdData._id = `prod_${Date.now()}`;
       mockProducts.unshift(newProdData);
+      persistMockStore();
       return res.status(201).json({ success: true, data: newProdData });
     }
 
@@ -302,6 +303,7 @@ export const updateProduct = async (req, res) => {
       const idx = mockProducts.findIndex(p => p._id === req.params.id);
       if (idx === -1) return res.status(404).json({ success: false, message: 'Product not found' });
       Object.assign(mockProducts[idx], req.body);
+      persistMockStore();
       return res.json({ success: true, data: mockProducts[idx] });
     }
 
@@ -333,6 +335,7 @@ export const deleteProduct = async (req, res) => {
     if (!getDbStatus()) {
       const idx = mockProducts.findIndex(p => p._id === req.params.id);
       if (idx > -1) mockProducts.splice(idx, 1);
+      persistMockStore();
       return res.json({ success: true, message: 'Product deleted successfully' });
     }
 

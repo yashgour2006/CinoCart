@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { getDbStatus } from '../config/db.js';
-import { mockUsers } from '../utils/mockStore.js';
+import { mockUsers, persistMockStore } from '../utils/mockStore.js';
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || 'meesho_dropship_secret_jwt_key_2026_xyz', {
@@ -38,6 +38,7 @@ export const registerUser = async (req, res) => {
         createdAt: new Date().toISOString()
       };
       mockUsers.push(newUser);
+      persistMockStore();
 
       return res.status(201).json({
         success: true,
@@ -205,6 +206,7 @@ export const updateUserProfile = async (req, res) => {
       if (!user) return res.status(404).json({ success: false, message: 'User not found' });
       user.name = req.body.name || user.name;
       user.phone = req.body.phone !== undefined ? req.body.phone : user.phone;
+      persistMockStore();
       return res.json({
         success: true,
         data: {
@@ -275,6 +277,7 @@ export const addAddress = async (req, res) => {
         isDefault: isDefault || user.addresses.length === 0
       };
       user.addresses.push(newAddr);
+      persistMockStore();
       return res.status(201).json({ success: true, data: user.addresses });
     }
 
@@ -311,6 +314,7 @@ export const deleteAddress = async (req, res) => {
       const user = mockUsers.find(u => u._id === req.user._id);
       if (user && user.addresses) {
         user.addresses = user.addresses.filter(a => a._id !== req.params.id);
+        persistMockStore();
         return res.json({ success: true, data: user.addresses });
       }
     }
@@ -331,7 +335,17 @@ export const toggleWishlist = async (req, res) => {
   try {
     const { productId } = req.body;
     if (!getDbStatus()) {
-      return res.json({ success: true, data: [] });
+      const user = mockUsers.find(u => u._id === req.user._id);
+      if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+      if (!user.wishlist) user.wishlist = [];
+      const index = user.wishlist.indexOf(productId);
+      if (index > -1) {
+        user.wishlist.splice(index, 1);
+      } else {
+        user.wishlist.push(productId);
+      }
+      persistMockStore();
+      return res.json({ success: true, data: user.wishlist });
     }
 
     const user = await User.findById(req.user._id);
