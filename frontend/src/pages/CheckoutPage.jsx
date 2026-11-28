@@ -85,20 +85,42 @@ const CheckoutPage = () => {
   const [paymentMethod, setPaymentMethod] = useState('Razorpay');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [razorpayScriptReady, setRazorpayScriptReady] = useState(false);
+  const [razorpayScriptReady, setRazorpayScriptReady] = useState(!!window.Razorpay);
   const [razorpayLoadError, setRazorpayLoadError] = useState(null);
 
   // Preload Razorpay script on mount for faster payment initialization
   useEffect(() => {
-    if (!window.Razorpay) {
-      loadRazorpayScript().then(success => {
-        if (!success) {
-          setRazorpayLoadError('Payment gateway may be blocked by ad blocker. Click Retry or use COD.');
-        }
-      });
-    } else {
+    // If already loaded from index.html preload
+    if (window.Razorpay) {
       setRazorpayScriptReady(true);
+      return;
     }
+    
+    // Wait for the async script in index.html to load
+    let mounted = true;
+    const checkRazorpay = setInterval(() => {
+      if (window.Razorpay) {
+        clearInterval(checkRazorpay);
+        if (mounted) setRazorpayScriptReady(true);
+      }
+    }, 100);
+    
+    // Fallback: if not loaded after 3s, try dynamic load
+    const fallbackTimeout = setTimeout(() => {
+      if (!window.Razorpay && mounted) {
+        loadRazorpayScript().then(success => {
+          if (!success) {
+            setRazorpayLoadError('Payment gateway may be blocked by ad blocker. Click Retry or use COD.');
+          }
+        });
+      }
+    }, 3000);
+    
+    return () => {
+      mounted = false;
+      clearInterval(checkRazorpay);
+      clearTimeout(fallbackTimeout);
+    };
   }, []);
 
   // CC Coins Redemption
@@ -643,12 +665,12 @@ const CheckoutPage = () => {
               </div>
             </div>
 
-            {/* Razorpay Load Error & Retry */}
-            {(razorpayLoadError || (razorpayScriptReady === false && paymentMethod === 'Razorpay')) && (
+            {/* Razorpay Load Error & Retry - only show if there's an actual error */}
+            {razorpayLoadError && (
               <div className="p-4 rounded-xl bg-violet-50/50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs text-violet-800 dark:text-violet-200">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                  <span>{razorpayLoadError || 'Payment gateway loading... Please wait or retry.'}</span>
+                  <span>{razorpayLoadError}</span>
                 </div>
                 <button
                   onClick={async () => {
