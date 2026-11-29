@@ -36,6 +36,7 @@ const ProductCard = ({ product }) => {
           <img
             src={image}
             alt={product.name}
+            crossOrigin="anonymous"
             loading="lazy"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
