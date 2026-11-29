@@ -19,7 +19,12 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } from '../utils/formatters';
 
-// Helper to dynamically load official Razorpay Checkout SDK
+const CheckoutPage = () => {
+  const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
+  const { user, addAddress } = useAuth();
+  const navigate = useNavigate();
+
+  // Helper to dynamically load official Razorpay Checkout SDK
   const loadRazorpayScript = () => {
     return new Promise((resolve) => {
       // If already loaded globally (from index.html preload)
@@ -51,11 +56,6 @@ import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } f
       }, 10000);
     });
   };
-
-const CheckoutPage = () => {
-  const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
-  const { user, addAddress } = useAuth();
-  const navigate = useNavigate();
 
   // Redirect if cart empty
   useEffect(() => {
