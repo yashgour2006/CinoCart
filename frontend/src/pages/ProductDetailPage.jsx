@@ -191,6 +191,7 @@ const ProductDetailPage = () => {
             <img
               src={images[activeImageIndex] || images[0]}
               alt={product.name}
+              crossOrigin="anonymous"
               className="w-full h-full object-cover transition-all duration-300"
             />
             {product.discountPercentage > 0 && (
@@ -221,7 +222,7 @@ const ProductDetailPage = () => {
                       : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-cover" />
+                  <img src={img} alt="" crossOrigin="anonymous" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
