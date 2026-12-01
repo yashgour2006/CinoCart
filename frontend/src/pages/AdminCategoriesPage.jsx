@@ -5,7 +5,8 @@ import {
   Search,
   Trash2,
   Edit2,
-  Smile
+  Smile,
+  X
 } from 'lucide-react';
 import AdminSidebar from '../components/AdminSidebar';
 import api from '../services/api';
@@ -38,7 +39,8 @@ const AdminCategoriesPage = () => {
       if (search) url += `?keyword=${encodeURIComponent(search)}`;
       const res = await api.get(url);
       if (res.data?.success) {
-        setCategories(res.data.data);
+        const list = Array.isArray(res.data.data) ? res.data.data : (res.data.data?.categories || []);
+        setCategories(list);
       }
     } catch (err) {
       console.error('Error fetching categories:', err.message);
@@ -230,7 +232,7 @@ const AdminCategoriesPage = () => {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
                       {cat.isActive ? 'Active' : 'Inactive'}
                     </span>
-                    <span className="text-[10px] text-gray-400 ml-auto font-mono">ID: {cat._id.slice(-8)}</span>
+                    <span className="text-[10px] text-gray-400 ml-auto font-mono">ID: {cat._id ? String(cat._id).slice(-8) : 'N/A'}</span>
                   </div>
                 </div>
               ))}
