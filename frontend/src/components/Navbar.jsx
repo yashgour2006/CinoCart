@@ -178,7 +178,7 @@ const Navbar = () => {
 
             {/* Wishlist */}
             <Link
-              to="/products"
+              to="/products?wishlist=true"
               className="p-2 text-gray-600 hover:text-violet-600 dark:text-gray-300 dark:hover:text-violet-400 rounded-full hover:bg-violet-50 dark:hover:bg-gray-800 transition-colors relative"
               title="Wishlist"
             >

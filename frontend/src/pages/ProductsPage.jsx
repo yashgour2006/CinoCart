@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Filter, SlidersHorizontal, ArrowUpDown, X, Search, RotateCcw } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { ProductGridSkeleton } from '../components/SkeletonLoader';
+import { useWishlist } from '../context/WishlistContext';
 import api from '../services/api';
 
 const ProductsPage = () => {
@@ -23,12 +24,14 @@ const ProductsPage = () => {
   }, []);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const { wishlist } = useWishlist();
 
   // Filters state
   const keyword = searchParams.get('keyword') || '';
   const initialCategory = searchParams.get('category') || 'All Categories';
   const trending = searchParams.get('trending') === 'true';
   const bestSeller = searchParams.get('bestSeller') === 'true';
+  const wishlistOnly = searchParams.get('wishlist') === 'true';
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState('newest');
@@ -66,9 +69,17 @@ const ProductsPage = () => {
 
         const res = await api.get(url);
         if (res.data?.success) {
-          setProducts(res.data.data.products);
-          setTotalPages(res.data.data.pages);
-          setTotalProducts(res.data.data.totalProducts);
+          let fetched = res.data.data.products || [];
+          if (wishlistOnly) {
+            fetched = fetched.filter((p) => wishlist.includes(p._id));
+            setProducts(fetched);
+            setTotalPages(1);
+            setTotalProducts(fetched.length);
+          } else {
+            setProducts(fetched);
+            setTotalPages(res.data.data.pages);
+            setTotalProducts(res.data.data.totalProducts);
+          }
         }
       } catch (err) {
         console.error('Error fetching products:', err.message);
@@ -78,7 +89,7 @@ const ProductsPage = () => {
     };
 
     fetchProducts();
-  }, [page, sortBy, selectedCategory, keyword, minPrice, maxPrice, trending, bestSeller]);
+  }, [page, sortBy, selectedCategory, keyword, minPrice, maxPrice, trending, bestSeller, wishlistOnly, wishlist]);
 
   const handleResetFilters = () => {
     setSelectedCategory('All Categories');
