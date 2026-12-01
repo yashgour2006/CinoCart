@@ -278,7 +278,7 @@ const ProductDetailPage = () => {
               )}
             </div>
             <p className="text-[11px] text-gray-500 dark:text-gray-400">
-              Inclusive of all taxes • Free delivery on orders above ₹499
+              Inclusive of all taxes • Free delivery on every order
             </p>
 
             {/* CC Coins Reward Callout */}

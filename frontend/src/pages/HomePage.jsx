@@ -85,7 +85,7 @@ const HomePage = () => {
           </div>
         ) : (
           <div className="text-center py-10 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-            <p className="text-sm text-gray-500">Products are loading from database...</p>
+            <p className="text-sm text-gray-500">Products are loading</p>
           </div>
         )}
       </section>
@@ -146,7 +146,7 @@ const HomePage = () => {
           </div>
         ) : (
           <div className="text-center py-10 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-            <p className="text-sm text-gray-500">Products are loading from database...</p>
+            <p className="text-sm text-gray-500">Products are loading</p>
           </div>
         )}
       </section>
@@ -185,86 +185,6 @@ const HomePage = () => {
             ))}
           </div>
         ) : null}
-      </section>
-
-      {/* Customer Reviews & Trust Showcase */}
-      <section className="bg-white dark:bg-gray-800/80 rounded-3xl p-6 sm:p-10 border border-gray-100 dark:border-gray-700/60 shadow-card">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
-          <h2 className="text-xl sm:text-2xl font-bold font-heading text-gray-900 dark:text-white">
-            Loved by Over 50,000+ Happy Shoppers Across India
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-            Real feedback from verified buyers who enjoy wholesale prices with free cash on delivery.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-5 rounded-2xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 space-y-3">
-            <div className="flex items-center gap-1 text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-amber-400" />
-              ))}
-            </div>
-            <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed italic">
-              "Ordered the Banarasi silk saree for my mother's birthday. The fabric and golden zari work were even better than local retail stores that charge double! Arrived in 4 days with Cash on Delivery."
-            </p>
-            <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60 dark:border-gray-800">
-              <div className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 font-bold flex items-center justify-center text-xs">
-                P
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-900 dark:text-white">Pooja Verma</p>
-                <p className="text-[10px] text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Verified Buyer • Jaipur
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 space-y-3">
-            <div className="flex items-center gap-1 text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-amber-400" />
-              ))}
-            </div>
-            <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed italic">
-              "The Ultra calling smartwatch is top notch! Battery lasts 4 full days, calls are crisp, and the screen is super bright. Excellent value for ₹1,199. Will buy another for my brother."
-            </p>
-            <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60 dark:border-gray-800">
-              <div className="w-8 h-8 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center text-xs">
-                A
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-900 dark:text-white">Amit Patel</p>
-                <p className="text-[10px] text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Verified Buyer • Ahmedabad
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800 space-y-3">
-            <div className="flex items-center gap-1 text-amber-400">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-amber-400" />
-              ))}
-            </div>
-            <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed italic">
-              "Rayon Anarkali kurti fitting is fabulous. True to size, soft material, and the dupatta is full length. I usually don't buy clothes online, but DesiDeals earned my trust!"
-            </p>
-            <div className="flex items-center gap-2 pt-2 border-t border-gray-200/60 dark:border-gray-800">
-              <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs">
-                S
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-900 dark:text-white">Sunita Reddy</p>
-                <p className="text-[10px] text-emerald-600 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Verified Buyer • Hyderabad
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );

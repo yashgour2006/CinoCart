@@ -92,7 +92,7 @@ const Navbar = () => {
       </a>
       {/* Top Promotional Announcement Strip */}
       <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
-        <span>🚚 FREE Delivery on orders above ₹499</span>
+        <span>🚚 FREE Delivery on every order</span>
         <span className="hidden sm:inline">•</span>
         <span className="hidden sm:inline">💸 Cash on Delivery Available Across India</span>
         <span className="hidden md:inline">•</span>

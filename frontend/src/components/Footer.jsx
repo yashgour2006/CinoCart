@@ -37,7 +37,7 @@ const Footer = () => {
               </div>
               <div>
                 <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider">Free Delivery</h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">On all orders above ₹499</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Free delivery on every order</p>
               </div>
             </div>
 

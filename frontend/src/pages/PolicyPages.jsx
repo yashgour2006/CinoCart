@@ -92,7 +92,7 @@ export const ShippingPolicy = () => (
     </ul>
     <h2 className="text-lg font-bold text-gray-900 dark:text-white">3. Shipping Charges</h2>
     <p>
-      We offer <strong>Free Delivery</strong> on all orders with a cart value of ₹499 and above. For orders under ₹499, a nominal standard shipping fee of ₹49 is applied.
+      We offer <strong>Free Delivery</strong> on every order.
     </p>
     <h2 className="text-lg font-bold text-gray-900 dark:text-white">4. Order Tracking</h2>
     <p>

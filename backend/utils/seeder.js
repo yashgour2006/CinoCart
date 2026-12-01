@@ -50,6 +50,34 @@ const categories = [
     description: 'Kundan sets, oxidised earrings, bangles & watches',
     image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80',
     icon: 'Gem'
+  },
+  {
+    name: 'Books & Stationery',
+    slug: 'books-stationery',
+    description: 'Novels, self-help books, notebooks, planners & study material',
+    image: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=600&q=80',
+    icon: 'BookOpen'
+  },
+  {
+    name: 'Furniture & Decor',
+    slug: 'furniture-decor',
+    description: 'Chairs, tables, shelves, wall art, lighting & home furnishing',
+    image: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=600&q=80',
+    icon: 'Home'
+  },
+  {
+    name: 'Beauty & Personal Care',
+    slug: 'beauty-personal-care',
+    description: 'Skincare, haircare, makeup, fragrances & grooming essentials',
+    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=600&q=80',
+    icon: 'Sparkles'
+  },
+  {
+    name: 'Sports & Fitness',
+    slug: 'sports-fitness',
+    description: 'Yoga mats, dumbbells, resistance bands, activewear & equipment',
+    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=600&q=80',
+    icon: 'Dumbbell'
   }
 ];
 

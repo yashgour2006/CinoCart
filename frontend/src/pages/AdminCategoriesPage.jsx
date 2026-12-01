@@ -5,7 +5,6 @@ import {
   Search,
   Trash2,
   Edit2,
-  Image,
   Smile
 } from 'lucide-react';
 import AdminSidebar from '../components/AdminSidebar';
