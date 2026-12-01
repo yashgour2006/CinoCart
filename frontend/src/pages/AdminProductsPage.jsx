@@ -322,9 +322,18 @@ const AdminProductsPage = () => {
                     <option value="Ethnic Wear">Ethnic Wear</option>
                     <option value="Western Wear">Western Wear</option>
                     <option value="Men's Fashion">Men's Fashion</option>
+                    <option value="Kids & Baby">Kids & Baby</option>
+                    <option value="Footwear">Footwear</option>
                     <option value="Electronics & Gadgets">Electronics & Gadgets</option>
                     <option value="Home & Kitchen">Home & Kitchen</option>
                     <option value="Jewellery & Accessories">Jewellery & Accessories</option>
+                    <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+                    <option value="Books & Stationery">Books & Stationery</option>
+                    <option value="Sports & Fitness">Sports & Fitness</option>
+                    <option value="Bags & Luggage">Bags & Luggage</option>
+                    <option value="Toys & Games">Toys & Games</option>
+                    <option value="Automotive & Tools">Automotive & Tools</option>
+                    <option value="Grocery & Gourmet">Grocery & Gourmet</option>
                   </select>
                 </div>
                 <div>

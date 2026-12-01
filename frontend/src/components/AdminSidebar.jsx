@@ -17,7 +17,6 @@ const AdminSidebar = () => {
   const navItems = [
     { name: 'Dashboard Overview', path: '/admin', icon: LayoutDashboard },
     { name: 'Products Catalog', path: '/admin/products', icon: Package },
-    { name: 'Categories', path: '/admin/categories', icon: Tag },
     { name: 'Order Fulfillment', path: '/admin/orders', icon: Truck },
     { name: 'Customer Database', path: '/admin/customers', icon: Users },
   ];
