@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShoppingBag, Lock, Mail, ArrowRight, ShieldCheck, User, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -9,6 +10,54 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetStep, setResetStep] = useState(1); // 1 = email, 2 = otp + new password
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [resetMsg, setResetMsg] = useState('');
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg('');
+    setResetMsg('');
+    try {
+      const res = await api.post('/auth/forgot-password', { email: resetEmail });
+      if (res.data?.success) {
+        setResetMsg('6-digit OTP sent to your email!');
+        setResetStep(2);
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to send OTP');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg('');
+    setResetMsg('');
+    try {
+      const res = await api.post('/auth/reset-password', {
+        email: resetEmail,
+        otp: resetOtp,
+        newPassword
+      });
+      if (res.data?.success) {
+        setResetMsg('Password reset! You can now sign in.');
+        setForgotMode(false);
+        setResetStep(1);
+        setEmail(resetEmail);
+      }
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to reset password');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -117,12 +166,81 @@ const LoginPage = () => {
           </button>
         </form>
 
-        <div className="text-center text-xs text-gray-500 pt-2">
-          Don't have an account yet?{' '}
-          <Link to="/register" className="text-violet-600 font-bold hover:underline">
-            Register Here
-          </Link>
+        <div className="flex items-center justify-between text-xs pt-2">
+          <button
+            type="button"
+            onClick={() => { setForgotMode(!forgotMode); setErrorMsg(''); setResetMsg(''); }}
+            className="text-violet-600 font-semibold hover:underline"
+          >
+            {forgotMode ? 'Back to Sign In' : 'Forgot Password?'}
+          </button>
+          <span className="text-gray-500">
+            New here?{' '}
+            <Link to="/register" className="text-violet-600 font-bold hover:underline">
+              Register
+            </Link>
+          </span>
         </div>
+
+        {forgotMode && (
+          <div className="pt-4 border-t border-gray-100 dark:border-gray-700 space-y-3">
+            <h3 className="text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider">
+              Reset Password via Email OTP
+            </h3>
+            {resetMsg && (
+              <div className="p-2.5 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-semibold">
+                {resetMsg}
+              </div>
+            )}
+            {resetStep === 1 ? (
+              <form onSubmit={handleSendOtp} className="space-y-3">
+                <input
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="Enter your registered email"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                >
+                  {submitting ? 'Sending OTP...' : 'Send Reset OTP'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleResetPassword} className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  maxLength="6"
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono text-gray-900 dark:text-gray-100"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength="6"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password (min 6 chars)"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                >
+                  {submitting ? 'Resetting...' : 'Reset Password'}
+                </button>
+              </form>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

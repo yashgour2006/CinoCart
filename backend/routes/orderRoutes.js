@@ -6,7 +6,8 @@ import {
   cancelOrder,
   requestReturn,
   createRazorpayOrder,
-  verifyRazorpayPayment
+  verifyRazorpayPayment,
+  validateCouponEndpoint
 } from '../controllers/orderController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
@@ -16,6 +17,7 @@ router.route('/')
   .post(protect, createOrder);
 
 router.get('/myorders', protect, getMyOrders);
+router.post('/validate-coupon', protect, validateCouponEndpoint);
 
 router.post('/razorpay/create', protect, createRazorpayOrder);
 router.post('/razorpay/verify', protect, verifyRazorpayPayment);

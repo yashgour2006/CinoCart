@@ -63,6 +63,12 @@ const ProductDetailPage = () => {
           setReviews(res.data.data.reviews || []);
           setSelectedSize(prod.sizes?.[0] || 'Free Size');
           setSelectedColor(prod.colors?.[0] || 'Standard');
+          try {
+            const key = 'cinocart_recently_viewed';
+            const existing = JSON.parse(localStorage.getItem(key) || '[]');
+            const filtered = existing.filter((p) => p._id !== prod._id);
+            localStorage.setItem(key, JSON.stringify([prod, ...filtered].slice(0, 8)));
+          } catch (e) { /* ignore storage errors */ }
 
           // Fetch related products
           if (prod._id) {

@@ -1,5 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { sendPasswordResetOtpEmail } from '../utils/emailService.js';
+
+const mockResetOtps = new Map();
 import { getDbStatus } from '../config/db.js';
 import { mockUsers, persistMockStore } from '../utils/mockStore.js';
 
@@ -357,6 +360,83 @@ export const toggleWishlist = async (req, res) => {
     }
     await user.save();
     res.json({ success: true, data: user.wishlist });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Send password reset OTP to email
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Please enter your email address' });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expireAt = Date.now() + 15 * 60 * 1000;
+
+    if (!getDbStatus()) {
+      const user = mockUsers.find(u => u.email === cleanEmail);
+      if (!user) {
+        return res.status(404).json({ success: false, message: 'No account found with this email' });
+      }
+      mockResetOtps.set(cleanEmail, { otp, expireAt });
+      await sendPasswordResetOtpEmail(cleanEmail, otp);
+      return res.json({ success: true, message: 'OTP sent to your email address' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'No account found with this email' });
+    }
+
+    user.resetPasswordToken = otp;
+    user.resetPasswordExpire = new Date(expireAt);
+    await user.save();
+
+    await sendPasswordResetOtpEmail(cleanEmail, otp);
+    res.json({ success: true, message: 'OTP sent to your email address' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Reset password using OTP
+// @route   POST /api/auth/reset-password
+// @access  Public
+export const resetPassword = async (req, res) => {
+  try {
+    const { email, otp, newPassword } = req.body;
+    if (!email || !otp || !newPassword || newPassword.length < 6) {
+      return res.status(400).json({ success: false, message: 'Email, OTP, and a new password (min 6 chars) are required' });
+    }
+
+    const cleanEmail = email.toLowerCase().trim();
+
+    if (!getDbStatus()) {
+      const record = mockResetOtps.get(cleanEmail);
+      if (!record || record.otp !== String(otp).trim() || Date.now() > record.expireAt) {
+        return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+      }
+      mockResetOtps.delete(cleanEmail);
+      return res.json({ success: true, message: 'Password reset successful! You can now sign in.' });
+    }
+
+    const user = await User.findOne({ email: cleanEmail }).select('+password');
+    if (!user || user.resetPasswordToken !== String(otp).trim() || !user.resetPasswordExpire || Date.now() > new Date(user.resetPasswordExpire).getTime()) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
+    }
+
+    user.password = newPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+
+    res.json({ success: true, message: 'Password reset successful! You can now sign in.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -126,9 +126,35 @@ const CheckoutPage = () => {
   // CC Coins Redemption
   const userCoins = user?.ccCoins || 0;
   const [useCoins, setUseCoins] = useState(false);
-  const coinsDiscount = useCoins ? Math.min(userCoins, totalAmount) : 0;
-  const finalPayable = Math.max(0, totalAmount - coinsDiscount);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const couponDiscount = appliedCoupon ? appliedCoupon.discount : 0;
+  const afterCouponTotal = Math.max(0, totalAmount - couponDiscount);
+  const coinsDiscount = useCoins ? Math.min(userCoins, afterCouponTotal) : 0;
+  const finalPayable = Math.max(0, afterCouponTotal - coinsDiscount);
   const coinsToEarn = Math.floor(finalPayable / 100) * 10;
+
+
+  const handleApplyCoupon = async (e) => {
+    e.preventDefault();
+    if (!couponCode.trim()) return;
+    setApplyingCoupon(true);
+    setCouponError('');
+    try {
+      const res = await api.post('/orders/validate-coupon', { code: couponCode, amount: totalAmount });
+      if (res.data?.success) setAppliedCoupon(res.data.data);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(err.response?.data?.message || 'Invalid coupon code');
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+
+
 
   const INDIAN_STATES = [
     'Andhra Pradesh',
@@ -259,7 +285,8 @@ const CheckoutPage = () => {
           })),
           shippingAddress,
           paymentMethod: 'COD',
-          useCoins
+          useCoins,
+          couponCode: appliedCoupon?.code || ''
         };
 
         const res = await api.post('/orders', orderPayload);
@@ -341,7 +368,8 @@ const CheckoutPage = () => {
                   shippingAddress,
                   paymentMethod: 'Razorpay',
                   isPaid: true,
-                  useCoins
+                  useCoins,
+          couponCode: appliedCoupon?.code || ''
                 };
 
                 const res = await api.post('/orders', orderPayload);
@@ -411,7 +439,8 @@ const CheckoutPage = () => {
           shippingAddress,
           paymentMethod: 'Razorpay',
           isPaid: true,
-          useCoins
+          useCoins,
+          couponCode: appliedCoupon?.code || ''
         };
 
         const res = await api.post('/orders', orderPayload);
@@ -789,6 +818,43 @@ const CheckoutPage = () => {
               </div>
             )}
 
+            {/* Promo / Coupon Code Box */}
+            <div className="p-3 bg-violet-50/60 dark:bg-violet-950/30 rounded-2xl border border-violet-100 dark:border-violet-800/50 space-y-2">
+              <form onSubmit={handleApplyCoupon} className="flex gap-2">
+                <input
+                  type="text"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                  placeholder="Promo code (e.g. FIRST100)"
+                  disabled={!!appliedCoupon}
+                  className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono uppercase text-gray-900 dark:text-white focus:outline-none focus:border-violet-500"
+                />
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={() => { setAppliedCoupon(null); setCouponCode(''); setCouponError(''); }}
+                    className="px-3 py-2 bg-red-100 text-red-700 rounded-xl text-xs font-bold hover:bg-red-200"
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={applyingCoupon || !couponCode.trim()}
+                    className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                  >
+                    {applyingCoupon ? '...' : 'Apply'}
+                  </button>
+                )}
+              </form>
+              {couponError && <p className="text-[11px] text-red-600 font-semibold">{couponError}</p>}
+              {appliedCoupon && (
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                  ✓ {appliedCoupon.code} applied ({appliedCoupon.label})
+                </p>
+              )}
+            </div>
+
             <div className="border-t border-gray-100 dark:border-gray-700 pt-3 space-y-2 text-xs">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Subtotal</span>
@@ -798,6 +864,12 @@ const CheckoutPage = () => {
                 <span>Delivery</span>
                 <span>{shippingCharge === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingCharge)}</span>
               </div>
+              {appliedCoupon && couponDiscount > 0 && (
+                <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <span>🎟️ Coupon ({appliedCoupon.code})</span>
+                  <span>-{formatINR(couponDiscount)}</span>
+                </div>
+              )}
               {useCoins && coinsDiscount > 0 && (
                 <div className="flex justify-between text-amber-600 dark:text-amber-400 font-semibold">
                   <span className="flex items-center gap-1">🪙 CC Coins Redeemed</span>

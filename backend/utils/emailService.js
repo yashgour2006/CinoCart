@@ -175,3 +175,29 @@ export const sendOrderConfirmationEmail = async (order, recipientEmail) => {
     return false; // Fail safely without disrupting the customer's order placement
   }
 };
+
+export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
+  try {
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) return false;
+    const transporter = createTransporter();
+    await transporter.sendMail({
+      from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
+      to: toEmail,
+      subject: `Your CinoCart Password Reset OTP: ${otp}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+          <h2 style="color: #7c3aed; margin-top: 0;">CinoCart Password Reset</h2>
+          <p style="color: #374151; font-size: 14px;">Use the 6-digit OTP below to reset your password. It expires in 15 minutes.</p>
+          <div style="background: #f5f3ff; color: #5b21b6; font-size: 28px; font-weight: bold; letter-spacing: 6px; text-align: center; padding: 16px; border-radius: 8px; margin: 20px 0;">
+            ${otp}
+          </div>
+          <p style="color: #6b7280; font-size: 12px;">If you did not request this, please ignore this email.</p>
+        </div>
+      `
+    });
+    return true;
+  } catch (error) {
+    console.error('[EmailService Error]: Failed to send OTP email:', error.message);
+    return false;
+  }
+};

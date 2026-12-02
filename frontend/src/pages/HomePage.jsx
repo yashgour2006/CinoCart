@@ -25,6 +25,14 @@ const HomePage = () => {
     featured: []
   });
   const [loading, setLoading] = useState(true);
+  const [recentlyViewed, setRecentlyViewed] = useState([]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('cinocart_recently_viewed') || '[]');
+      if (Array.isArray(saved)) setRecentlyViewed(saved);
+    } catch (e) { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     const fetchCurated = async () => {
@@ -49,6 +57,32 @@ const HomePage = () => {
 
       {/* Category Pills Navigation */}
       <CategoryPills />
+
+      {/* Recently Viewed Products */}
+      {recentlyViewed.length > 0 && (
+        <section>
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center gap-2">
+              <div className="p-2 bg-violet-100 dark:bg-violet-950/60 text-violet-600 rounded-xl">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold font-heading text-gray-900 dark:text-white">
+                  Recently Viewed
+                </h2>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  Pick up right where you left off
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {recentlyViewed.slice(0, 4).map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Trending Deals */}
       <section>

@@ -6,12 +6,45 @@ import { getDbStatus } from '../config/db.js';
 import { mockOrders, mockProducts, persistMockStore } from '../utils/mockStore.js';
 import { sendOrderConfirmationEmail } from '../utils/emailService.js';
 
+const COUPONS = {
+  FIRST100: { type: 'flat', value: 100, minOrder: 299, label: '₹100 Flat OFF' },
+  SAVE10: { type: 'percent', value: 10, maxDiscount: 250, minOrder: 0, label: '10% OFF (up to ₹250)' },
+  CINOCART50: { type: 'flat', value: 50, minOrder: 199, label: '₹50 Flat OFF' }
+};
+
+const calculateCouponDiscount = (code, orderAmount) => {
+  if (!code) return { valid: false, discount: 0, message: '' };
+  const coupon = COUPONS[String(code).trim().toUpperCase()];
+  if (!coupon) return { valid: false, discount: 0, message: 'Invalid coupon code' };
+  if (orderAmount < coupon.minOrder) {
+    return { valid: false, discount: 0, message: `Minimum order of ₹${coupon.minOrder} required for ${code.toUpperCase()}` };
+  }
+  let discount = coupon.type === 'flat'
+    ? coupon.value
+    : Math.round((orderAmount * coupon.value) / 100);
+  if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
+  discount = Math.min(discount, orderAmount);
+  return { valid: true, discount, code: String(code).trim().toUpperCase(), label: coupon.label };
+};
+
+// @desc    Validate a promo/coupon code
+// @route   POST /api/orders/validate-coupon
+// @access  Private
+export const validateCouponEndpoint = (req, res) => {
+  const { code, amount } = req.body;
+  const result = calculateCouponDiscount(code, Number(amount || 0));
+  if (!result.valid) {
+    return res.status(400).json({ success: false, message: result.message });
+  }
+  res.json({ success: true, data: result });
+};
+
 // @desc    Create new order with server-side price validation
 // @route   POST /api/orders
 // @access  Private
 export const createOrder = async (req, res) => {
   try {
-    const { orderItems, shippingAddress, paymentMethod, useCoins } = req.body;
+    const { orderItems, shippingAddress, paymentMethod, useCoins, couponCode } = req.body;
 
     if (!orderItems || orderItems.length === 0) {
       return res.status(400).json({ success: false, message: 'No order items received' });
@@ -48,7 +81,7 @@ export const createOrder = async (req, res) => {
       }
 
 const shippingPrice = 0;
-      let preCoinTotal = itemsPrice + shippingPrice;
+      let preCoinTotal = Math.max(0, itemsPrice + shippingPrice - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
       // CC Coins logic: 10 CC points per 100 spent
       let availableCoins = req.user?.ccCoins || 0;
@@ -57,7 +90,7 @@ const shippingPrice = 0;
         coinsUsed = Math.min(availableCoins, preCoinTotal);
       }
       const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
-      const discountPrice = coinsUsed;
+      const discountPrice = coinsUsed + (calculateCouponDiscount(couponCode, itemsPrice).discount || 0);
       const coinsEarned = Math.floor(totalPrice / 100) * 10;
 
       // Update user coins
@@ -143,7 +176,7 @@ const shippingPrice = 0;
     }
 
     const shippingPrice = 0;
-    let preCoinTotal = itemsPrice + shippingPrice;
+    let preCoinTotal = Math.max(0, itemsPrice + shippingPrice - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
     // CC Coin redemption & earning
     let dbUser = null;
@@ -162,7 +195,7 @@ const shippingPrice = 0;
       coinsUsed = Math.min(availableCoins, preCoinTotal);
     }
     const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
-    const discountPrice = coinsUsed;
+    const discountPrice = coinsUsed + (calculateCouponDiscount(couponCode, itemsPrice).discount || 0);
     const coinsEarned = Math.floor(totalPrice / 100) * 10;
 
     // Coins are now pending until return period ends (7 days after delivery)
