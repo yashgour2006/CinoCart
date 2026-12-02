@@ -66,7 +66,7 @@ const AdminDashboardPage = () => {
 
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-cyan-600/30 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add / Import Product</span>
@@ -110,11 +110,11 @@ const AdminDashboardPage = () => {
           <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-gray-100 dark:border-gray-700/60 shadow-card space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Supplier Cost</span>
-              <div className="p-2 bg-purple-50 dark:bg-purple-950/50 text-purple-600 rounded-xl">
+              <div className="p-2 bg-teal-50 dark:bg-teal-950/50 text-teal-600 rounded-xl">
                 <ShoppingBag className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-xl sm:text-2xl font-black text-purple-700 dark:text-purple-300">
+            <p className="text-xl sm:text-2xl font-black text-teal-700 dark:text-teal-300">
               {formatINR(stats?.totalSupplierCost || 0)}
             </p>
             <p className="text-[11px] text-gray-400">Total manufacturer cost</p>
@@ -124,7 +124,7 @@ const AdminDashboardPage = () => {
           <div className="bg-white dark:bg-gray-800 p-5 rounded-3xl border border-gray-100 dark:border-gray-700/60 shadow-card space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Orders</span>
-              <div className="p-2 bg-violet-50 dark:bg-violet-950/50 text-violet-600 rounded-xl">
+              <div className="p-2 bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 rounded-xl">
                 <Package className="w-4 h-4" />
               </div>
             </div>
@@ -161,22 +161,22 @@ const AdminDashboardPage = () => {
             <span className="text-[10px] text-emerald-700 font-semibold">Cash Collected</span>
           </div>
 
-          <div className="p-4 bg-purple-50 dark:bg-purple-950/30 rounded-2xl border border-purple-200/60 dark:border-purple-900/40">
-            <p className="text-xs font-bold text-purple-800 dark:text-purple-200">Total Products</p>
-            <p className="text-2xl font-black text-purple-600 mt-1">{stats?.totalProducts || 0}</p>
-            <Link to="/admin/products" className="text-[10px] text-purple-700 font-semibold hover:underline">
+          <div className="p-4 bg-teal-50 dark:bg-teal-950/30 rounded-2xl border border-teal-200/60 dark:border-teal-900/40">
+            <p className="text-xs font-bold text-teal-800 dark:text-teal-200">Total Products</p>
+            <p className="text-2xl font-black text-teal-600 mt-1">{stats?.totalProducts || 0}</p>
+            <Link to="/admin/products" className="text-[10px] text-teal-700 font-semibold hover:underline">
               Manage Catalog &rarr;
             </Link>
           </div>
         </div>
 
         {/* Order Fulfillment Workflow Guide */}
-        <div className="p-6 bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-3xl shadow-xl space-y-4">
+        <div className="p-6 bg-gradient-to-r from-teal-900 via-indigo-900 to-slate-900 text-white rounded-3xl shadow-xl space-y-4">
           <div className="flex items-center justify-between">
             <span className="px-3 py-1 bg-white/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
               Order Fulfillment Guide
             </span>
-            <span className="text-xs text-purple-300 font-medium">Standard Dispatch Workflow</span>
+            <span className="text-xs text-teal-300 font-medium">Standard Dispatch Workflow</span>
           </div>
           <h3 className="text-lg font-bold font-heading">
             How to Fulfill Customer Orders:
@@ -214,7 +214,7 @@ const AdminDashboardPage = () => {
             </div>
             <Link
               to="/admin/orders"
-              className="text-xs font-bold text-violet-600 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-cyan-600 hover:underline flex items-center gap-1"
             >
               <span>View All Orders</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ const AdminDashboardPage = () => {
                             ord.orderStatus === 'Delivered'
                               ? 'bg-emerald-100 text-emerald-800'
                               : ord.orderStatus === 'Cancelled'
-                              ? 'bg-violet-100 text-violet-800'
+                              ? 'bg-cyan-100 text-cyan-800'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
@@ -274,7 +274,7 @@ const AdminDashboardPage = () => {
                       <td className="py-3 px-3 text-right">
                         <Link
                           to="/admin/orders"
-                          className="px-3 py-1 bg-violet-50 hover:bg-violet-100 text-violet-600 rounded-lg font-bold text-[11px]"
+                          className="px-3 py-1 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 rounded-lg font-bold text-[11px]"
                         >
                           Fulfill &rarr;
                         </Link>

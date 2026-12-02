@@ -473,7 +473,7 @@ const CheckoutPage = () => {
           </h1>
           <p className="text-xs text-gray-500">Fast delivery across all Indian PIN codes with 100% Cash on Delivery</p>
         </div>
-        <Link to="/cart" className="text-xs font-semibold text-violet-600 flex items-center gap-1">
+        <Link to="/cart" className="text-xs font-semibold text-cyan-600 flex items-center gap-1">
           <ChevronLeft className="w-4 h-4" /> Back to Cart
         </Link>
       </div>
@@ -495,13 +495,13 @@ const CheckoutPage = () => {
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-violet-600" /> 1. Delivery Address
+                <MapPin className="w-4 h-4 text-cyan-600" /> 1. Delivery Address
               </h2>
               {user?.addresses?.length > 0 && !showNewAddressForm && (
                 <button
                   type="button"
                   onClick={() => setShowNewAddressForm(true)}
-                  className="text-xs font-bold text-violet-600 hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-cyan-600 hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add New Address
                 </button>
@@ -517,14 +517,14 @@ const CheckoutPage = () => {
                     onClick={() => setSelectedAddressIndex(idx)}
                     className={`p-4 rounded-2xl border-2 cursor-pointer transition-all ${
                       selectedAddressIndex === idx
-                        ? 'border-violet-600 bg-violet-50/40 dark:bg-violet-950/20'
+                        ? 'border-cyan-600 bg-cyan-50/40 dark:bg-cyan-950/20'
                         : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-bold text-gray-900 dark:text-white">{addr.name}</span>
                       {selectedAddressIndex === idx && (
-                        <CheckCircle2 className="w-4 h-4 text-violet-600" />
+                        <CheckCircle2 className="w-4 h-4 text-cyan-600" />
                       )}
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-300">
@@ -670,7 +670,7 @@ const CheckoutPage = () => {
                 )}
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold shadow-sm"
+                  className="px-4 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold shadow-sm"
                 >
                   Save Address & Proceed
                 </button>
@@ -681,7 +681,7 @@ const CheckoutPage = () => {
           {/* STEP 2: Payment Options */}
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-violet-600" /> 2. Payment Method
+              <CreditCard className="w-4 h-4 text-cyan-600" /> 2. Payment Method
             </h2>
 
             {/* Option 1: Online Payment (Razorpay) - PRIMARY */}
@@ -689,20 +689,20 @@ const CheckoutPage = () => {
               onClick={() => { setPaymentMethod('Razorpay'); setErrorMessage(''); setRazorpayLoadError(null); }}
               className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-start gap-4 relative ${
                 paymentMethod === 'Razorpay'
-                  ? 'border-purple-600 bg-purple-50/40 dark:bg-purple-950/20'
+                  ? 'border-teal-600 bg-teal-50/40 dark:bg-teal-950/20'
                   : 'border-gray-100 dark:border-gray-700 hover:border-gray-300'
               }`}
             >
-              <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-purple-600 text-white">
+              <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-teal-600 text-white">
                 PRIMARY
               </div>
-              <div className="w-5 h-5 rounded-full border-2 border-purple-600 flex items-center justify-center mt-0.5 flex-shrink-0">
-                {paymentMethod === 'Razorpay' && <div className="w-2.5 h-2.5 bg-purple-600 rounded-full" />}
+              <div className="w-5 h-5 rounded-full border-2 border-teal-600 flex items-center justify-center mt-0.5 flex-shrink-0">
+                {paymentMethod === 'Razorpay' && <div className="w-2.5 h-2.5 bg-teal-600 rounded-full" />}
               </div>
               <div className="flex-1 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-gray-900 dark:text-white">Online Payment (UPI, Cards, Netbanking)</span>
-                  <span className="text-[10px] font-semibold text-purple-600 dark:text-purple-400">
+                  <span className="text-[10px] font-semibold text-teal-600 dark:text-teal-400">
                     Instant Confirmation
                   </span>
                 </div>
@@ -714,8 +714,8 @@ const CheckoutPage = () => {
 
             {/* Razorpay Load Error & Retry - only show if there's an actual error */}
             {razorpayLoadError && (
-              <div className="p-4 rounded-xl bg-violet-50/50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs text-violet-800 dark:text-violet-200">
+              <div className="p-4 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-xs text-cyan-800 dark:text-cyan-200">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{razorpayLoadError}</span>
                 </div>
@@ -728,7 +728,7 @@ const CheckoutPage = () => {
                       setRazorpayLoadError('Payment gateway blocked by ad blocker. Try disabling it or use COD.');
                     }
                   }}
-                  className="px-3 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-lg flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Retry Payment Gateway
@@ -819,7 +819,7 @@ const CheckoutPage = () => {
             )}
 
             {/* Promo / Coupon Code Box */}
-            <div className="p-3 bg-violet-50/60 dark:bg-violet-950/30 rounded-2xl border border-violet-100 dark:border-violet-800/50 space-y-2">
+            <div className="p-3 bg-cyan-50/60 dark:bg-cyan-950/30 rounded-2xl border border-cyan-100 dark:border-cyan-800/50 space-y-2">
               <form onSubmit={handleApplyCoupon} className="flex gap-2">
                 <input
                   type="text"
@@ -827,7 +827,7 @@ const CheckoutPage = () => {
                   onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                   placeholder="Promo code (e.g. FIRST100)"
                   disabled={!!appliedCoupon}
-                  className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono uppercase text-gray-900 dark:text-white focus:outline-none focus:border-violet-500"
+                  className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono uppercase text-gray-900 dark:text-white focus:outline-none focus:border-cyan-500"
                 />
                 {appliedCoupon ? (
                   <button
@@ -841,7 +841,7 @@ const CheckoutPage = () => {
                   <button
                     type="submit"
                     disabled={applyingCoupon || !couponCode.trim()}
-                    className="px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                    className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
                   >
                     {applyingCoupon ? '...' : 'Apply'}
                   </button>
@@ -893,7 +893,7 @@ const CheckoutPage = () => {
 
             <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
               <p className="flex items-center gap-1 font-semibold text-gray-800 dark:text-gray-200">
-                <Truck className="w-3.5 h-3.5 text-violet-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
+                <Truck className="w-3.5 h-3.5 text-cyan-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
               </p>
               <p>Safe contactless delivery to your verified address.</p>
             </div>
@@ -908,7 +908,7 @@ const CheckoutPage = () => {
             <button
               onClick={handlePlaceOrder}
               disabled={loading}
-              className="w-full py-3.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-violet-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              className="w-full py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span>Placing Your Order...</span>

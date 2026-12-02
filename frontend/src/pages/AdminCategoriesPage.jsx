@@ -143,7 +143,7 @@ const AdminCategoriesPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
           <div>
             <h1 className="text-xl sm:text-2xl font-black font-heading text-gray-900 dark:text-white flex items-center gap-2">
-              <Package className="w-6 h-6 text-violet-600" />
+              <Package className="w-6 h-6 text-cyan-600" />
               Category Management
             </h1>
             <p className="text-xs text-gray-500">
@@ -153,7 +153,7 @@ const AdminCategoriesPage = () => {
 
           <button
             onClick={handleNewCategory}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-cyan-600/30 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add New Category</span>
@@ -162,7 +162,7 @@ const AdminCategoriesPage = () => {
 
         {statusMsg && (
           <div className={`p-3 rounded-xl text-xs font-semibold ${
-            statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
+            statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-cyan-50 text-cyan-700'
           }`}>
             {statusMsg.text}
           </div>
@@ -176,7 +176,7 @@ const AdminCategoriesPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search categories..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
             />
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -191,15 +191,15 @@ const AdminCategoriesPage = () => {
           {categories.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
               {categories.map((cat) => (
-                <div key={cat._id} className="bg-gray-50 dark:bg-gray-700/50 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 hover:border-violet-200 dark:hover:border-violet-800 transition-colors">
+                <div key={cat._id} className="bg-gray-50 dark:bg-gray-700/50 rounded-2xl p-4 border border-gray-100 dark:border-gray-700 hover:border-cyan-200 dark:hover:border-cyan-800 transition-colors">
                   <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white text-2xl">
+                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white text-2xl">
                       <IconPreview iconName={cat.icon} size={28} />
                     </div>
                     <div className="flex gap-1 ml-auto">
                       <button
                         onClick={() => handleEdit(cat)}
-                        className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40"
+                        className="p-1.5 text-cyan-500 hover:text-cyan-700 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-950/40"
                         title="Edit Category"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -244,7 +244,7 @@ const AdminCategoriesPage = () => {
               <p className="text-gray-500 dark:text-gray-400 mb-4">Click "Add New Category" to create your first category</p>
               <button
                 onClick={handleNewCategory}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs font-bold"
               >
                 <PlusCircle className="w-4 h-4" />
                 Add New Category
@@ -328,7 +328,7 @@ const AdminCategoriesPage = () => {
                       onClick={() => setFormData({ ...formData, icon })}
                       className={`flex flex-col items-center gap-1 p-3 rounded-xl transition-all ${
                         formData.icon === icon
-                          ? 'bg-violet-100 dark:bg-violet-900/50 border-2 border-violet-500'
+                          ? 'bg-cyan-100 dark:bg-cyan-900/50 border-2 border-cyan-500'
                           : 'hover:bg-white dark:hover:bg-gray-700 border border-gray-100 dark:border-gray-700'
                       }`}
                     >
@@ -349,7 +349,7 @@ const AdminCategoriesPage = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm"
+                  className="px-4 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-sm"
                 >
                   {editingCategory ? 'Update Category' : 'Create Category'}
                 </button>

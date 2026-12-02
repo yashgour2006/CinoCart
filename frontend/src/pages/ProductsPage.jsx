@@ -133,7 +133,7 @@ const ProductsPage = () => {
                 setSortBy(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-800 dark:text-gray-200 font-medium focus:outline-none focus:border-violet-500"
+              className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-800 dark:text-gray-200 font-medium focus:outline-none focus:border-cyan-500"
             >
               <option value="newest">Newest Arrivals</option>
               <option value="price_asc">Price: Low to High</option>
@@ -150,11 +150,11 @@ const ProductsPage = () => {
           <div className="bg-white dark:bg-gray-800/80 p-5 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700">
               <span className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-violet-600" /> Filters
+                <Filter className="w-3.5 h-3.5 text-cyan-600" /> Filters
               </span>
               <button
                 onClick={handleResetFilters}
-                className="text-[11px] text-violet-600 dark:text-violet-400 font-semibold hover:underline flex items-center gap-1"
+                className="text-[11px] text-cyan-600 dark:text-cyan-400 font-semibold hover:underline flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3" /> Reset
               </button>
@@ -173,7 +173,7 @@ const ProductsPage = () => {
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       selectedCategory === cat
-                        ? 'bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-300 font-bold'
+                        ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-300 font-bold'
                         : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50'
                     }`}
                   >
@@ -213,7 +213,7 @@ const ProductsPage = () => {
                   type="checkbox"
                   checked={trending}
                   onChange={(e) => setSearchParams({ trending: e.target.checked ? 'true' : '' })}
-                  className="rounded text-violet-600 focus:ring-violet-500"
+                  className="rounded text-cyan-600 focus:ring-cyan-500"
                 />
                 Trending Top Picks
               </label>
@@ -222,7 +222,7 @@ const ProductsPage = () => {
                   type="checkbox"
                   checked={bestSeller}
                   onChange={(e) => setSearchParams({ bestSeller: e.target.checked ? 'true' : '' })}
-                  className="rounded text-violet-600 focus:ring-violet-500"
+                  className="rounded text-cyan-600 focus:ring-cyan-500"
                 />
                 Best Sellers Only
               </label>
@@ -274,7 +274,7 @@ const ProductsPage = () => {
               </p>
               <button
                 onClick={handleResetFilters}
-                className="px-5 py-2 bg-violet-600 text-white rounded-xl text-xs font-semibold hover:bg-violet-700 shadow-sm"
+                className="px-5 py-2 bg-cyan-600 text-white rounded-xl text-xs font-semibold hover:bg-cyan-700 shadow-sm"
               >
                 Clear All Filters
               </button>

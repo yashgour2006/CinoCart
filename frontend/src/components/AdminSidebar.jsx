@@ -25,12 +25,12 @@ const AdminSidebar = () => {
     <aside className="w-64 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 min-h-[calc(100vh-5rem)] p-4 flex flex-col justify-between">
       <div className="space-y-6">
         {/* Admin Header */}
-        <div className="px-3 py-2 bg-purple-50 dark:bg-purple-950/40 rounded-2xl border border-purple-100 dark:border-purple-900/50">
+        <div className="px-3 py-2 bg-teal-50 dark:bg-teal-950/40 rounded-2xl border border-teal-100 dark:border-teal-900/50">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             <div>
-              <h3 className="text-xs font-bold text-purple-950 dark:text-purple-200">CinoCart Manager</h3>
-              <p className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">Store Operations Hub</p>
+              <h3 className="text-xs font-bold text-teal-950 dark:text-teal-200">CinoCart Manager</h3>
+              <p className="text-[10px] text-teal-600 dark:text-teal-400 font-medium">Store Operations Hub</p>
             </div>
           </div>
         </div>
@@ -47,7 +47,7 @@ const AdminSidebar = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                     isActive
-                      ? 'bg-violet-600 text-white shadow-md shadow-violet-600/20'
+                      ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                       : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
                   }`
                 }

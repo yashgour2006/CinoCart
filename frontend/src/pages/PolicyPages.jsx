@@ -13,16 +13,16 @@ const PolicyPage = ({ title, lastUpdated = 'November 2026', children }) => {
       <div className="prose dark:prose-invert max-w-none text-sm text-gray-700 dark:text-gray-300 space-y-6 leading-relaxed">
         {children}
       </div>
-      <div className="mt-12 p-6 bg-violet-50 dark:bg-violet-950/30 rounded-2xl border border-violet-100 dark:border-violet-900/50 space-y-3">
+      <div className="mt-12 p-6 bg-cyan-50 dark:bg-cyan-950/30 rounded-2xl border border-cyan-100 dark:border-cyan-900/50 space-y-3">
         <h3 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-violet-600" /> Need Help or Have Questions?
+          <ShieldCheck className="w-5 h-5 text-cyan-600" /> Need Help or Have Questions?
         </h3>
         <p className="text-xs text-gray-600 dark:text-gray-400">
           Our customer support team is available via email Monday through Saturday, 9:00 AM to 7:00 PM IST.
         </p>
         <div className="flex flex-wrap gap-4 text-xs font-semibold text-gray-700 dark:text-gray-300">
-          <span className="flex items-center gap-1.5"><Mail className="w-4 h-4 text-violet-600" /> cinocart@gmail.com</span>
-          <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-violet-600" /> Indore, MP, India</span>
+          <span className="flex items-center gap-1.5"><Mail className="w-4 h-4 text-cyan-600" /> cinocart@gmail.com</span>
+          <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-cyan-600" /> Indore, MP, India</span>
         </div>
       </div>
     </div>
@@ -137,17 +137,17 @@ export const ContactUs = () => (
     </p>
       <div className="p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm space-y-2">
         <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-          <Mail className="w-4 h-4 text-violet-600" /> Email Support
+          <Mail className="w-4 h-4 text-cyan-600" /> Email Support
         </h3>
         <p className="text-xs text-gray-600 dark:text-gray-400">
           Email us anytime at: <br />
-          <span className="font-semibold text-violet-600 text-sm">cinocart@gmail.com</span>
+          <span className="font-semibold text-cyan-600 text-sm">cinocart@gmail.com</span>
         </p>
         <p className="text-[11px] text-gray-400">We typically reply within 2 to 4 business hours.</p>
       </div>
     <div className="p-5 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm space-y-2">
       <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
-        <MapPin className="w-4 h-4 text-violet-600" /> Office & Operational Address
+        <MapPin className="w-4 h-4 text-cyan-600" /> Office & Operational Address
       </h3>
       <p className="text-xs text-gray-600 dark:text-gray-400">
         CinoCart India E-Commerce Operations Hub<br />

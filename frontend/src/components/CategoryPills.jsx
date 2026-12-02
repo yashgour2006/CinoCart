@@ -29,7 +29,7 @@ const CategoryPills = () => {
         <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white">
           Shop by Categories
         </h2>
-        <Link to="/products" className="text-xs font-semibold text-violet-600 dark:text-violet-400 hover:underline">
+        <Link to="/products" className="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline">
           View All &rarr;
         </Link>
       </div>
@@ -39,16 +39,16 @@ const CategoryPills = () => {
           <Link
             key={cat._id || idx}
             to={`/products?category=${encodeURIComponent(cat.name)}`}
-            className="group flex flex-col items-center p-2 sm:p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm hover:shadow-md hover:border-violet-400 transition-all text-center"
+            className="group flex flex-col items-center p-2 sm:p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/60 shadow-sm hover:shadow-md hover:border-cyan-400 transition-all text-center"
           >
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-violet-50 dark:bg-gray-700 p-0.5 group-hover:scale-110 transition-transform">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-cyan-50 dark:bg-gray-700 p-0.5 group-hover:scale-110 transition-transform">
               <img
                 src={cat.image || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=300&q=80'}
                 alt={cat.name}
                 className="w-full h-full object-cover rounded-full"
               />
             </div>
-            <span className="text-[11px] sm:text-xs font-semibold text-gray-800 dark:text-gray-200 mt-2 line-clamp-1 group-hover:text-violet-600 transition-colors">
+            <span className="text-[11px] sm:text-xs font-semibold text-gray-800 dark:text-gray-200 mt-2 line-clamp-1 group-hover:text-cyan-600 transition-colors">
               {cat.name}
             </span>
           </Link>

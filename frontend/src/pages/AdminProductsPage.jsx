@@ -125,7 +125,7 @@ const AdminProductsPage = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200 dark:border-gray-800">
           <div>
             <h1 className="text-xl sm:text-2xl font-black font-heading text-gray-900 dark:text-white flex items-center gap-2">
-              <Package className="w-6 h-6 text-violet-600" />
+              <Package className="w-6 h-6 text-cyan-600" />
               Product Catalog Management
             </h1>
             <p className="text-xs text-gray-500">
@@ -135,7 +135,7 @@ const AdminProductsPage = () => {
 
           <button
             onClick={() => setShowImportModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-cyan-600/30 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Add New Product</span>
@@ -145,7 +145,7 @@ const AdminProductsPage = () => {
         {statusMsg && (
           <div
             className={`p-3 rounded-xl text-xs font-semibold ${
-              statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
+              statusMsg.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-cyan-50 text-cyan-700'
             }`}
           >
             {statusMsg.text}
@@ -160,7 +160,7 @@ const AdminProductsPage = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products by title or category..."
-              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+              className="w-full pl-9 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
             />
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -210,7 +210,7 @@ const AdminProductsPage = () => {
                         <td className="py-3 px-3 text-gray-600 dark:text-gray-300">
                           {prod.category}
                         </td>
-                        <td className="py-3 px-3 font-semibold text-purple-700 dark:text-purple-300">
+                        <td className="py-3 px-3 font-semibold text-teal-700 dark:text-teal-300">
                           {formatINR(prod.supplierPrice || 0)}
                         </td>
                         <td className="py-3 px-3 font-bold text-gray-900 dark:text-white">
@@ -226,7 +226,7 @@ const AdminProductsPage = () => {
                         </td>
                         <td className="py-3 px-3">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            prod.stock > 10 ? 'bg-emerald-50 text-emerald-700' : 'bg-violet-50 text-violet-700'
+                            prod.stock > 10 ? 'bg-emerald-50 text-emerald-700' : 'bg-cyan-50 text-cyan-700'
                           }`}>
                             {prod.stock} in stock
                           </span>
@@ -237,7 +237,7 @@ const AdminProductsPage = () => {
                               href={prod.meeshoUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] text-purple-600 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] text-teal-600 hover:underline"
                             >
                               <span>Source</span>
                               <ExternalLink className="w-3 h-3" />
@@ -249,14 +249,14 @@ const AdminProductsPage = () => {
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => handleEdit(prod)}
-                            className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40 mr-1"
+                            className="p-1.5 text-cyan-500 hover:text-cyan-700 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-950/40 mr-1"
                             title="Edit Product"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(prod._id, prod.name)}
-                            className="p-1.5 text-violet-500 hover:text-violet-700 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40"
+                            className="p-1.5 text-cyan-500 hover:text-cyan-700 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-950/40"
                             title="Delete Product"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -445,7 +445,7 @@ const AdminProductsPage = () => {
                     type="checkbox"
                     checked={editForm.isFeatured}
                     onChange={(e) => setEditForm({ ...editForm, isFeatured: e.target.checked })}
-                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                    className="w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
                   />
                   <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Featured</span>
                 </label>
@@ -454,7 +454,7 @@ const AdminProductsPage = () => {
                     type="checkbox"
                     checked={editForm.isTrending}
                     onChange={(e) => setEditForm({ ...editForm, isTrending: e.target.checked })}
-                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                    className="w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
                   />
                   <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Trending</span>
                 </label>
@@ -463,7 +463,7 @@ const AdminProductsPage = () => {
                     type="checkbox"
                     checked={editForm.isBestSeller}
                     onChange={(e) => setEditForm({ ...editForm, isBestSeller: e.target.checked })}
-                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                    className="w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
                   />
                   <span className="text-xs font-medium text-gray-700 dark:text-gray-300">Best Seller</span>
                 </label>
@@ -472,7 +472,7 @@ const AdminProductsPage = () => {
                     type="checkbox"
                     checked={editForm.isNewArrival}
                     onChange={(e) => setEditForm({ ...editForm, isNewArrival: e.target.checked })}
-                    className="w-4 h-4 text-violet-600 border-gray-300 rounded focus:ring-violet-500"
+                    className="w-4 h-4 text-cyan-600 border-gray-300 rounded focus:ring-cyan-500"
                   />
                   <span className="text-xs font-medium text-gray-700 dark:text-gray-300">New Arrival</span>
                 </label>
@@ -487,7 +487,7 @@ const AdminProductsPage = () => {
                 </button>
                 <button
                   onClick={handleSaveEdit}
-                  className="px-4 py-2 text-xs font-bold text-white bg-violet-600 hover:bg-violet-700 rounded-xl shadow-sm"
+                  className="px-4 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow-sm"
                 >
                   Save Changes
                 </button>

@@ -13,7 +13,8 @@ import {
   Package,
   LogOut,
   ChevronDown,
-  Sparkles
+  Sparkles,
+  Atom
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -86,12 +87,12 @@ const Navbar = () => {
       {/* Skip to main content link for accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[100] bg-violet-600 text-white px-4 py-2 rounded-lg font-semibold outline-none focus:ring-2 focus:ring-violet-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[100] bg-cyan-600 text-white px-4 py-2 rounded-lg font-semibold outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
       >
         Skip to main content
       </a>
       {/* Top Promotional Announcement Strip */}
-      <div className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
+      <div className="bg-gradient-to-r from-slate-900 via-cyan-800 to-teal-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
         <span>🚚 FREE Delivery on every order</span>
         <span className="hidden sm:inline">•</span>
         <span className="hidden sm:inline">💸 Cash on Delivery Available Across India</span>
@@ -105,15 +106,15 @@ const Navbar = () => {
           
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 flex-shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-violet-500/20 group-hover:scale-105 transition-transform">
-              <ShoppingBag className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 group-hover:scale-105 transition-transform">
+              <Atom className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-2xl font-bold font-heading bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+              <span className="text-2xl font-bold font-heading bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
                 CinoCart
               </span>
               <span className="hidden sm:block text-[10px] tracking-widest uppercase font-semibold text-gray-400 dark:text-gray-500 -mt-1">
-                Direct Store
+                Quantum Lab Store
               </span>
             </div>
           </Link>
@@ -126,12 +127,12 @@ const Navbar = () => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search Sarees, Kurtis, Smartwatches, Earbuds..."
-                className="w-full pl-11 pr-24 py-2.5 bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-full text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all"
+                className="w-full pl-11 pr-24 py-2.5 bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-full text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition-all"
               />
               <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-full text-xs font-semibold shadow-sm transition-colors"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-full text-xs font-semibold shadow-sm transition-colors"
               >
                 Search
               </button>
@@ -148,7 +149,7 @@ const Navbar = () => {
                     key={p._id}
                     to={`/product/${p.slug}`}
                     onClick={() => setShowSuggestions(false)}
-                    className="flex items-center gap-3 p-2.5 hover:bg-violet-50 dark:hover:bg-gray-700/50 transition-colors"
+                    className="flex items-center gap-3 p-2.5 hover:bg-cyan-50 dark:hover:bg-gray-700/50 transition-colors"
                   >
                     <img
                       src={p.images[0]}
@@ -157,7 +158,7 @@ const Navbar = () => {
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">{p.name}</p>
-                      <p className="text-xs font-bold text-violet-600 dark:text-violet-400">{formatINR(p.sellingPrice)}</p>
+                      <p className="text-xs font-bold text-cyan-600 dark:text-cyan-400">{formatINR(p.sellingPrice)}</p>
                     </div>
                   </Link>
                 ))}
@@ -179,7 +180,7 @@ const Navbar = () => {
             {/* Wishlist */}
             <Link
               to="/products?wishlist=true"
-              className="p-2 text-gray-600 hover:text-violet-600 dark:text-gray-300 dark:hover:text-violet-400 rounded-full hover:bg-violet-50 dark:hover:bg-gray-800 transition-colors relative"
+              className="p-2 text-gray-600 hover:text-cyan-600 dark:text-gray-300 dark:hover:text-cyan-400 rounded-full hover:bg-cyan-50 dark:hover:bg-gray-800 transition-colors relative"
               title="Wishlist"
             >
               <Heart className="w-5 h-5" />
@@ -188,12 +189,12 @@ const Navbar = () => {
             {/* Shopping Cart */}
             <Link
               to="/cart"
-              className="flex items-center gap-2 px-3 py-2 bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400 rounded-full hover:bg-violet-100 dark:hover:bg-violet-950/70 transition-colors relative group"
+              className="flex items-center gap-2 px-3 py-2 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 rounded-full hover:bg-cyan-100 dark:hover:bg-cyan-950/70 transition-colors relative group"
             >
               <div className="relative">
-                <ShoppingBag className="w-5 h-5" />
+                <Atom className="w-5 h-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-violet-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2 bg-cyan-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -209,9 +210,9 @@ const Navbar = () => {
                 <div>
                   <button
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-full hover:border-violet-400 dark:hover:border-violet-500 transition-all text-xs font-medium text-gray-700 dark:text-gray-300"
+                    className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 border border-gray-200 dark:border-gray-700 rounded-full hover:border-cyan-400 dark:hover:border-cyan-500 transition-all text-xs font-medium text-gray-700 dark:text-gray-300"
                   >
-                    <div className="w-6 h-6 rounded-full bg-violet-100 dark:bg-violet-900/60 text-violet-600 dark:text-violet-300 flex items-center justify-center font-bold">
+                    <div className="w-6 h-6 rounded-full bg-cyan-100 dark:bg-cyan-900/60 text-cyan-600 dark:text-cyan-300 flex items-center justify-center font-bold">
                       {user.name?.charAt(0).toUpperCase()}
                     </div>
                     <span className="hidden sm:inline max-w-[90px] truncate">{user.name}</span>
@@ -232,7 +233,7 @@ const Navbar = () => {
                           </span>
                         </div>
                         {isAdmin && (
-                          <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
+                          <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                             <ShieldCheck className="w-3 h-3" /> Store Administrator
                           </span>
                         )}
@@ -242,7 +243,7 @@ const Navbar = () => {
                         <Link
                           to="/admin"
                           onClick={() => setUserDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
+                          className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-950/30 transition-colors"
                         >
                           <ShieldCheck className="w-4 h-4" /> Admin Dashboard
                         </Link>
@@ -272,7 +273,7 @@ const Navbar = () => {
                           setUserDropdownOpen(false);
                           navigate('/');
                         }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-950/30 transition-colors"
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-950/30 transition-colors"
                       >
                         <LogOut className="w-4 h-4" /> Sign Out
                       </button>
@@ -283,13 +284,13 @@ const Navbar = () => {
                 <div className="flex items-center gap-2">
                   <Link
                     to="/login"
-                    className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:text-violet-600 dark:hover:text-violet-400 transition-colors"
+                    className="px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
-                    className="hidden sm:inline-flex px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-full text-xs font-semibold shadow-sm transition-all"
+                    className="hidden sm:inline-flex px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-full text-xs font-semibold shadow-sm transition-all"
                   >
                     Register
                   </Link>
@@ -315,7 +316,7 @@ const Navbar = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search sarees, gadgets, shoes..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+              className="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
             />
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </form>
@@ -328,21 +329,21 @@ const Navbar = () => {
           <Link
             to="/products"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-violet-600"
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-cyan-600"
           >
             All Products & Categories
           </Link>
           <Link
             to="/products?trending=true"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-violet-600"
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-cyan-600"
           >
             🔥 Trending Deals
           </Link>
           <Link
             to="/products?bestSeller=true"
             onClick={() => setMobileMenuOpen(false)}
-            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-violet-600"
+            className="block py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:text-cyan-600"
           >
             ⭐ Best Sellers
           </Link>
@@ -350,7 +351,7 @@ const Navbar = () => {
             <Link
               to="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-bold text-purple-600 hover:text-purple-700"
+              className="block py-2 text-sm font-bold text-teal-600 hover:text-teal-700"
             >
               🛡️ Admin Dashboard
             </Link>

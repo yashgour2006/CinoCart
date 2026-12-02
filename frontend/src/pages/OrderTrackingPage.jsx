@@ -93,7 +93,7 @@ const OrderTrackingPage = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
         <h2 className="text-xl font-bold text-gray-900 dark:text-white">Order Not Found</h2>
-        <Link to="/my-orders" className="text-xs text-violet-600 font-semibold underline">
+        <Link to="/my-orders" className="text-xs text-cyan-600 font-semibold underline">
           View My Orders
         </Link>
       </div>
@@ -112,11 +112,11 @@ const OrderTrackingPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800">
         <div>
-          <Link to="/my-orders" className="text-xs font-semibold text-violet-600 flex items-center gap-1 mb-1">
+          <Link to="/my-orders" className="text-xs font-semibold text-cyan-600 flex items-center gap-1 mb-1">
             <ChevronLeft className="w-4 h-4" /> All Orders
           </Link>
           <h1 className="text-xl sm:text-2xl font-bold font-heading text-gray-900 dark:text-white">
-            Order Tracking: <span className="font-mono text-violet-600">{order.orderId || order._id}</span>
+            Order Tracking: <span className="font-mono text-cyan-600">{order.orderId || order._id}</span>
           </h1>
           <p className="text-xs text-gray-500">Placed on {formatDate(order.createdAt)}</p>
         </div>
@@ -125,7 +125,7 @@ const OrderTrackingPage = () => {
           <span
             className={`px-3 py-1 rounded-full text-xs font-bold ${
               isCancelled
-                ? 'bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300'
+                ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300'
                 : order.orderStatus === 'Delivered'
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
                 : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
@@ -142,7 +142,7 @@ const OrderTrackingPage = () => {
         </div>
       )}
       {actionError && (
-        <div className="p-3 bg-violet-50 text-violet-700 rounded-xl text-xs font-semibold">
+        <div className="p-3 bg-cyan-50 text-cyan-700 rounded-xl text-xs font-semibold">
           {actionError}
         </div>
       )}
@@ -150,7 +150,7 @@ const OrderTrackingPage = () => {
       {/* Visual Tracking Stepper */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-6">
         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-          <Truck className="w-4 h-4 text-violet-600" /> Live Delivery Progress
+          <Truck className="w-4 h-4 text-cyan-600" /> Live Delivery Progress
         </h2>
 
         {!isCancelled ? (
@@ -191,12 +191,12 @@ const OrderTrackingPage = () => {
             </div>
           </div>
         ) : (
-          <div className="p-4 bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300 rounded-2xl flex items-center gap-3">
+          <div className="p-4 bg-cyan-50 text-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300 rounded-2xl flex items-center gap-3">
             <Ban className="w-6 h-6 flex-shrink-0" />
             <div>
               <p className="text-xs font-bold">This order has been cancelled.</p>
               {order.cancellationReason && (
-                <p className="text-[11px] text-violet-600 mt-0.5">Reason: {order.cancellationReason}</p>
+                <p className="text-[11px] text-cyan-600 mt-0.5">Reason: {order.cancellationReason}</p>
               )}
             </div>
           </div>
@@ -218,7 +218,7 @@ const OrderTrackingPage = () => {
                 href={order.meeshoTrackingUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl font-bold"
               >
                 <span>Track on Courier Site</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -284,7 +284,7 @@ const OrderTrackingPage = () => {
             {canCancel && (
               <button
                 onClick={() => setShowCancelModal(true)}
-                className="w-full py-2.5 bg-violet-50 hover:bg-violet-100 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-bold transition-colors"
+                className="w-full py-2.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-300 rounded-xl text-xs font-bold transition-colors"
               >
                 Cancel Order
               </button>
@@ -326,7 +326,7 @@ const OrderTrackingPage = () => {
               </button>
               <button
                 onClick={handleCancelOrder}
-                className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold"
               >
                 Confirm Cancellation
               </button>
@@ -360,7 +360,7 @@ const OrderTrackingPage = () => {
               </button>
               <button
                 onClick={handleReturnOrder}
-                className="px-4 py-2 bg-violet-600 text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold"
               >
                 Submit Return Request
               </button>

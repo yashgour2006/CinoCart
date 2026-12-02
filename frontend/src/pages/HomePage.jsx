@@ -63,7 +63,7 @@ const HomePage = () => {
         <section>
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
-              <div className="p-2 bg-violet-100 dark:bg-violet-950/60 text-violet-600 rounded-xl">
+              <div className="p-2 bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 rounded-xl">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
@@ -88,7 +88,7 @@ const HomePage = () => {
       <section>
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-violet-100 dark:bg-violet-950/60 text-violet-600 rounded-xl">
+            <div className="p-2 bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 rounded-xl">
               <Flame className="w-5 h-5" />
             </div>
             <div>
@@ -102,7 +102,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products?trending=true"
-            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -125,7 +125,7 @@ const HomePage = () => {
       </section>
 
       {/* Promotional Mid-Page Banner */}
-      <section className="bg-gradient-to-r from-orange-500 via-violet-500 to-purple-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <section className="bg-gradient-to-r from-cyan-600 via-teal-500 to-emerald-600 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-2 text-center md:text-left">
           <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider">
             Special Launch Offer
@@ -139,7 +139,7 @@ const HomePage = () => {
         </div>
         <Link
           to="/products"
-          className="px-6 py-3 bg-white text-gray-900 hover:bg-violet-50 rounded-2xl text-xs sm:text-sm font-bold shadow-lg transition-transform hover:scale-105 flex-shrink-0"
+          className="px-6 py-3 bg-white text-gray-900 hover:bg-cyan-50 rounded-2xl text-xs sm:text-sm font-bold shadow-lg transition-transform hover:scale-105 flex-shrink-0"
         >
           Explore Collection
         </Link>
@@ -163,7 +163,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products?bestSeller=true"
-            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />
@@ -189,7 +189,7 @@ const HomePage = () => {
       <section>
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-purple-100 dark:bg-purple-950/60 text-purple-600 rounded-xl">
+            <div className="p-2 bg-teal-100 dark:bg-teal-950/60 text-teal-600 rounded-xl">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -203,7 +203,7 @@ const HomePage = () => {
           </div>
           <Link
             to="/products"
-            className="text-xs sm:text-sm font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1"
+            className="text-xs sm:text-sm font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
           >
             <span>View All</span>
             <ArrowRight className="w-4 h-4" />

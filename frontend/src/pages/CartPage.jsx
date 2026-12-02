@@ -54,7 +54,7 @@ const CartPage = () => {
   if (cartItems.length === 0) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-20 h-20 bg-violet-50 dark:bg-violet-950/40 text-violet-500 rounded-full flex items-center justify-center mx-auto">
+        <div className="w-20 h-20 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-500 rounded-full flex items-center justify-center mx-auto">
           <ShoppingBag className="w-10 h-10" />
         </div>
         <h2 className="text-xl font-bold font-heading text-gray-900 dark:text-white">
@@ -66,7 +66,7 @@ const CartPage = () => {
         <div className="pt-2">
           <Link
             to="/products"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-violet-600/20 transition-all"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-cyan-600/20 transition-all"
           >
             <span>Start Shopping</span>
             <ArrowRight className="w-4 h-4" />
@@ -89,7 +89,7 @@ const CartPage = () => {
         </div>
         <button
           onClick={clearCart}
-          className="text-xs text-gray-400 hover:text-violet-600 font-medium transition-colors"
+          className="text-xs text-gray-400 hover:text-cyan-600 font-medium transition-colors"
         >
           Clear Cart
         </button>
@@ -113,7 +113,7 @@ const CartPage = () => {
                 <div className="space-y-1">
                   <Link
                     to={`/product/${item.slug || item.product}`}
-                    className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white hover:text-violet-600 line-clamp-1"
+                    className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white hover:text-cyan-600 line-clamp-1"
                   >
                     {item.name}
                   </Link>
@@ -166,7 +166,7 @@ const CartPage = () => {
 
                 <button
                   onClick={() => removeFromCart(item.product, item.size, item.color)}
-                  className="p-2 text-gray-400 hover:text-violet-600 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950/40 transition-colors"
+                  className="p-2 text-gray-400 hover:text-cyan-600 rounded-lg hover:bg-cyan-50 dark:hover:bg-cyan-950/40 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -176,7 +176,7 @@ const CartPage = () => {
 
           <Link
             to="/products"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-600 hover:underline pt-2"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 hover:underline pt-2"
           >
             <ChevronLeft className="w-4 h-4" /> Continue Browsing Store
           </Link>
@@ -218,7 +218,7 @@ const CartPage = () => {
               </div>
 
               {couponApplied && (
-                <div className="flex justify-between text-violet-600 font-bold">
+                <div className="flex justify-between text-cyan-600 font-bold">
                   <span>Coupon Discount</span>
                   <span>- {formatINR(discountAmount)}</span>
                 </div>
@@ -239,7 +239,7 @@ const CartPage = () => {
             {/* Coupon Code Form */}
             <form onSubmit={handleApplyCoupon} className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-700">
               <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1">
-                <Tag className="w-3.5 h-3.5 text-violet-500" /> Have a Coupon Code?
+                <Tag className="w-3.5 h-3.5 text-cyan-500" /> Have a Coupon Code?
               </span>
               <div className="flex gap-2">
                 <input
@@ -247,7 +247,7 @@ const CartPage = () => {
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
                   placeholder="e.g. FIRST10"
-                  className="flex-1 px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 uppercase focus:outline-none focus:border-violet-500"
+                  className="flex-1 px-3 py-1.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 uppercase focus:outline-none focus:border-cyan-500"
                 />
                 <button
                   type="submit"
@@ -256,14 +256,14 @@ const CartPage = () => {
                   Apply
                 </button>
               </div>
-              {couponError && <p className="text-[10px] text-violet-600">{couponError}</p>}
+              {couponError && <p className="text-[10px] text-cyan-600">{couponError}</p>}
               {couponApplied && <p className="text-[10px] text-emerald-600 font-semibold">✓ Coupon applied successfully!</p>}
             </form>
 
             {/* Checkout Action */}
             <button
               onClick={() => navigate('/checkout')}
-              className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-violet-600/30 flex items-center justify-center gap-2 transition-all"
+              className="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="w-4 h-4" />

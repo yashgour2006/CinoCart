@@ -70,7 +70,7 @@ const OrderSuccessPage = () => {
               </p>
             </div>
             <div className="sm:text-right">
-              <span className="px-3 py-1 bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300 rounded-full text-xs font-bold">
+              <span className="px-3 py-1 bg-cyan-50 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-300 rounded-full text-xs font-bold">
                 {order.paymentMethod === 'COD' ? '💵 Cash on Delivery' : '✓ Paid Online (Razorpay)'}
               </span>
             </div>
@@ -79,7 +79,7 @@ const OrderSuccessPage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="space-y-1">
               <p className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-violet-500" /> Delivery Address:
+                <MapPin className="w-3.5 h-3.5 text-cyan-500" /> Delivery Address:
               </p>
               <p className="text-gray-600 dark:text-gray-300">
                 {order.shippingAddress?.name}
@@ -97,7 +97,7 @@ const OrderSuccessPage = () => {
 
             <div className="space-y-1 sm:text-right">
               <p className="font-bold text-gray-900 dark:text-white flex sm:justify-end items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-violet-500" /> Delivery Estimate:
+                <Truck className="w-3.5 h-3.5 text-cyan-500" /> Delivery Estimate:
               </p>
               <p className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">
                 By {getEstimatedDeliveryDate(4)}
@@ -117,7 +117,7 @@ const OrderSuccessPage = () => {
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
         <Link
           to={`/orders/${id}`}
-          className="w-full sm:w-auto px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-violet-600/30 flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-md shadow-cyan-600/30 flex items-center justify-center gap-2"
         >
           <Package className="w-4 h-4" />
           <span>Track Order Status</span>

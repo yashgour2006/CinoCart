@@ -221,7 +221,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
         <div className="p-5 sm:p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
           <div>
             <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-violet-600" />
+              <PlusCircle className="w-5 h-5 text-cyan-600" />
               Add Product to CinoCart Catalog
             </h2>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -242,7 +242,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
             onClick={() => setActiveTab('manual')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'manual'
-                ? 'border-violet-600 text-violet-600'
+                ? 'border-cyan-600 text-cyan-600'
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -254,7 +254,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
             onClick={() => setActiveTab('assistant')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'assistant'
-                ? 'border-violet-600 text-violet-600'
+                ? 'border-cyan-600 text-cyan-600'
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -266,7 +266,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
             onClick={() => setActiveTab('csv')}
             className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-1.5 ${
               activeTab === 'csv'
-                ? 'border-violet-600 text-violet-600'
+                ? 'border-cyan-600 text-cyan-600'
                 : 'border-transparent text-gray-500 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -281,7 +281,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
             className={`mx-6 mt-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
               statusMessage.type === 'success'
                 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                : 'bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300'
+                : 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300'
             }`}
           >
             {statusMessage.type === 'success' ? (
@@ -307,7 +307,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Cotton Solid Casual Shirt"
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -318,7 +318,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 >
                   <option value="Ethnic Wear">Ethnic Wear</option>
                   <option value="Western Wear">Western Wear</option>
@@ -347,15 +347,15 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   value={formData.sourceUrl}
                   onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
                   placeholder="https://example.com/product/..."
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
               {/* Price & Margin Calculator Box */}
-              <div className="sm:col-span-2 p-4 bg-violet-50/50 dark:bg-violet-950/20 rounded-2xl border border-violet-100 dark:border-violet-900/40 space-y-3">
+              <div className="sm:col-span-2 p-4 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-2xl border border-cyan-100 dark:border-cyan-900/40 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-violet-900 dark:text-violet-200 flex items-center gap-1.5">
-                    <Calculator className="w-4 h-4 text-violet-600" /> Price & Profit Margin Calculator
+                  <span className="text-xs font-bold text-cyan-900 dark:text-cyan-200 flex items-center gap-1.5">
+                    <Calculator className="w-4 h-4 text-cyan-600" /> Price & Profit Margin Calculator
                   </span>
                   <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
                     Est. Profit: +{formatINR(calculatedProfit)} ({marginPercentage}%)
@@ -388,7 +388,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                       value={formData.sellingPrice}
                       onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value })}
                       placeholder="e.g. 599"
-                      className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 font-bold text-violet-600"
+                      className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 font-bold text-cyan-600"
                     />
                   </div>
 
@@ -414,7 +414,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
                     Product Pictures (Upload file or enter URLs)
                   </label>
-                  <label className="cursor-pointer text-xs font-bold text-violet-600 hover:underline flex items-center gap-1">
+                  <label className="cursor-pointer text-xs font-bold text-cyan-600 hover:underline flex items-center gap-1">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingImage ? 'Uploading...' : 'Choose File to Upload'}</span>
                     <input
@@ -430,7 +430,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   value={formData.imageUrls}
                   onChange={(e) => setFormData({ ...formData, imageUrls: e.target.value })}
                   placeholder="Paste image URLs here (one URL per line) or use the upload button above"
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -444,7 +444,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Detailed product features, material, fitting, dimensions..."
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -480,7 +480,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                     type="checkbox"
                     checked={formData.isTrending}
                     onChange={(e) => setFormData({ ...formData, isTrending: e.target.checked })}
-                    className="rounded text-violet-600 focus:ring-violet-500"
+                    className="rounded text-cyan-600 focus:ring-cyan-500"
                   />
                   Mark as Trending
                 </label>
@@ -489,7 +489,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                     type="checkbox"
                     checked={formData.isBestSeller}
                     onChange={(e) => setFormData({ ...formData, isBestSeller: e.target.checked })}
-                    className="rounded text-violet-600 focus:ring-violet-500"
+                    className="rounded text-cyan-600 focus:ring-cyan-500"
                   />
                   Best Seller
                 </label>
@@ -507,7 +507,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20 disabled:opacity-50"
+                className="px-6 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold shadow-md shadow-cyan-600/20 disabled:opacity-50"
               >
                 {submitting ? 'Publishing...' : 'Publish Product to Store'}
               </button>
@@ -533,7 +533,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   value={assistantUrl}
                   onChange={(e) => setAssistantUrl(e.target.value)}
                   placeholder="https://example.com/item/p/12345"
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
@@ -571,7 +571,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20 disabled:opacity-50"
+                className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold shadow-md shadow-cyan-600/20 disabled:opacity-50"
               >
                 {submitting ? 'Analyzing...' : 'Calculate Margin & Autofill'}
               </button>
@@ -613,7 +613,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
             </div>
 
             <form onSubmit={handleCsvUpload} className="space-y-4">
-              <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-violet-500 transition-colors">
+              <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-cyan-500 transition-colors">
                 <input
                   type="file"
                   accept=".csv"
@@ -623,7 +623,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   id="csv-file-input"
                 />
                 <label htmlFor="csv-file-input" className="cursor-pointer block space-y-2">
-                  <Upload className="w-8 h-8 text-violet-500 mx-auto" />
+                  <Upload className="w-8 h-8 text-cyan-500 mx-auto" />
                   <span className="text-xs font-bold text-gray-800 dark:text-gray-200 block">
                     {csvFile ? csvFile.name : 'Click to select CSV File'}
                   </span>
@@ -636,7 +636,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               <button
                 type="submit"
                 disabled={!csvFile || submitting}
-                className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20 disabled:opacity-50"
+                className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold shadow-md shadow-cyan-600/20 disabled:opacity-50"
               >
                 {submitting ? 'Importing Products into Database...' : 'Upload & Import Products'}
               </button>

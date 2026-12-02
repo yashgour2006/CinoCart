@@ -91,10 +91,10 @@ const LoginPage = () => {
       {/* Brand Header */}
       <div className="text-center space-y-2">
         <Link to="/" className="inline-flex items-center gap-2">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white shadow-md">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center text-white shadow-md">
             <ShoppingBag className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-bold font-heading bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <span className="text-2xl font-bold font-heading bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
             CinoCart
           </span>
         </Link>
@@ -108,7 +108,7 @@ const LoginPage = () => {
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-5">
         
         {errorMsg && (
-          <div className="p-3 bg-violet-50 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300 rounded-xl text-xs font-semibold">
+          <div className="p-3 bg-cyan-50 text-cyan-700 dark:bg-cyan-950/40 dark:text-cyan-300 rounded-xl text-xs font-semibold">
             {errorMsg}
           </div>
         )}
@@ -125,7 +125,7 @@ const LoginPage = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
               />
               <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
@@ -142,7 +142,7 @@ const LoginPage = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-12 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-violet-500"
+                className="w-full pl-10 pr-12 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
               />
               <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <button
@@ -159,7 +159,7 @@ const LoginPage = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold shadow-md shadow-violet-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            className="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold shadow-md shadow-cyan-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             <span>{submitting ? 'Authenticating...' : 'Sign In'}</span>
             <ArrowRight className="w-4 h-4" />
@@ -170,13 +170,13 @@ const LoginPage = () => {
           <button
             type="button"
             onClick={() => { setForgotMode(!forgotMode); setErrorMsg(''); setResetMsg(''); }}
-            className="text-violet-600 font-semibold hover:underline"
+            className="text-cyan-600 font-semibold hover:underline"
           >
             {forgotMode ? 'Back to Sign In' : 'Forgot Password?'}
           </button>
           <span className="text-gray-500">
             New here?{' '}
-            <Link to="/register" className="text-violet-600 font-bold hover:underline">
+            <Link to="/register" className="text-cyan-600 font-bold hover:underline">
               Register
             </Link>
           </span>
@@ -205,7 +205,7 @@ const LoginPage = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
+                  className="w-full py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
                 >
                   {submitting ? 'Sending OTP...' : 'Send Reset OTP'}
                 </button>
