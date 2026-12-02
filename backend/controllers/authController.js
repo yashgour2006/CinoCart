@@ -398,7 +398,10 @@ export const forgotPassword = async (req, res) => {
     user.resetPasswordExpire = new Date(expireAt);
     await user.save();
 
-    await sendPasswordResetOtpEmail(cleanEmail, otp);
+    const sent = await sendPasswordResetOtpEmail(cleanEmail, otp);
+    if (!sent) {
+      return res.status(500).json({ success: false, message: 'Failed to send OTP email. Please verify email service settings.' });
+    }
     res.json({ success: true, message: 'OTP sent to your email address' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
