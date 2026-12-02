@@ -247,21 +247,17 @@ const CheckoutPage = () => {
     if (user.addresses && user.addresses.length > 0 && !showNewAddressForm) {
       shippingAddress = user.addresses[selectedAddressIndex];
     } else {
-      if (!addressData.name || !addressData.phone) {
-        setErrorMessage('Please enter recipient name and phone number for delivery');
+      if (!addressData.name || !addressData.phone || !addressData.houseNumber || !addressData.street || !addressData.city || !addressData.state || !addressData.pinCode) {
+        setErrorMessage('Please fill in all mandatory delivery address fields (Name, Phone, House/Flat No., Street, City, State, PIN Code) before proceeding to payment.');
         setLoading(false);
         return;
       }
-      shippingAddress = {
-        name: addressData.name,
-        phone: addressData.phone,
-        houseNumber: addressData.houseNumber || 'Doorstep Delivery',
-        street: addressData.street || addressData.city || 'Standard Area',
-        landmark: addressData.landmark || '',
-        city: addressData.city || 'Standard City',
-        state: addressData.state || 'Karnataka',
-        pinCode: addressData.pinCode || '560038'
-      };
+      if (!isValidPIN(addressData.pinCode)) {
+        setErrorMessage('Please enter a valid 6-digit Indian PIN code');
+        setLoading(false);
+        return;
+      }
+      shippingAddress = addressData;
     }
 
     if (!isValidIndianPhone(shippingAddress.phone)) {
