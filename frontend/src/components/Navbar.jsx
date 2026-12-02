@@ -172,9 +172,25 @@ const Navbar = () => {
             <button
               onClick={toggleTheme}
               aria-label="Toggle Theme"
-              className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              title={darkMode ? 'Switch to Bright Mode (Neutron Star)' : 'Switch to Dark Mode (Black Hole)'}
+              className="p-2 text-gray-500 hover:text-cyan-600 dark:text-gray-400 dark:hover:text-cyan-300 rounded-full hover:bg-cyan-50 dark:hover:bg-gray-800 transition-all"
             >
-              {darkMode ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+              {darkMode ? (
+                /* Neutron Star (Bright Mode) */
+                <svg className="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+                  <path d="M12 2v5M12 17v5" strokeLinecap="round" />
+                  <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-30 12 12)" strokeDasharray="2 2" />
+                  <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(30 12 12)" strokeDasharray="2 2" />
+                </svg>
+              ) : (
+                /* Black Hole (Dark Mode) */
+                <svg className="w-5 h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="12" r="4" fill="currentColor" />
+                  <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)" className="text-amber-500" stroke="currentColor" />
+                  <path d="M5 10.5c2-3 12-3 14 0" className="text-cyan-600" stroke="currentColor" strokeLinecap="round" />
+                </svg>
+              )}
             </button>
 
             {/* Wishlist */}
