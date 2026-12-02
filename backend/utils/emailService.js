@@ -12,7 +12,11 @@ const getTransporter = () => {
   }
 
   return nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false,
+    requireTLS: true,
+    connectionTimeout: 10000,
     auth: {
       user: emailUser,
       pass: emailPass
@@ -178,9 +182,11 @@ export const sendOrderConfirmationEmail = async (order, recipientEmail) => {
 
 export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
   try {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) return false;
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) {
+      return { ok: false, reason: 'EMAIL_USER or EMAIL_PASS is not configured on backend' };
+    }
     const transporter = getTransporter();
-    if (!transporter) return false;
+    if (!transporter) return { ok: false, reason: 'Email transporter could not be initialized' };
     await transporter.sendMail({
       from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
       to: toEmail,
@@ -196,9 +202,9 @@ export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
         </div>
       `
     });
-    return true;
+    return { ok: true };
   } catch (error) {
     console.error('[EmailService Error]: Failed to send OTP email:', error.message);
-    return false;
+    return { ok: false, reason: error.message };
   }
 };
