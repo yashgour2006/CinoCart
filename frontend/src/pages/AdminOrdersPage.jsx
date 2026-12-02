@@ -375,13 +375,23 @@ const AdminOrdersPage = () => {
                     onChange={(e) => setFulfillmentData({ ...fulfillmentData, orderStatus: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
                   >
-                    <option value="Pending">Pending (Awaiting Processing)</option>
-                    <option value="Confirmed">Confirmed (Placed with Supplier)</option>
-                    <option value="Processing">Processing (Packed at Warehouse)</option>
-                    <option value="Shipped">Shipped (Dispatched with Courier)</option>
-                    <option value="Out for Delivery">Out for Delivery</option>
-                    <option value="Delivered">Delivered (Completed)</option>
-                    <option value="Cancelled">Cancelled</option>
+                    {(selectedOrder.orderStatus === 'Return Requested' || selectedOrder.orderStatus === 'Returned') ? (
+                      <>
+                        <option value="Return Requested">Return Requested (Pending Pickup)</option>
+                        <option value="Returned">Returned & Refunded (Completed)</option>
+                        <option value="Delivered">Delivered (Return Rejected)</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="Pending">Pending (Awaiting Processing)</option>
+                        <option value="Confirmed">Confirmed (Placed with Supplier)</option>
+                        <option value="Processing">Processing (Packed at Warehouse)</option>
+                        <option value="Shipped">Shipped (Dispatched with Courier)</option>
+                        <option value="Out for Delivery">Out for Delivery</option>
+                        <option value="Delivered">Delivered (Completed)</option>
+                        <option value="Cancelled">Cancelled</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
