@@ -179,7 +179,8 @@ export const sendOrderConfirmationEmail = async (order, recipientEmail) => {
 export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
   try {
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) return false;
-    const transporter = createTransporter();
+    const transporter = getTransporter();
+    if (!transporter) return false;
     await transporter.sendMail({
       from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
       to: toEmail,
