@@ -185,10 +185,15 @@ const Navbar = () => {
                 </svg>
               ) : (
                 /* Black Hole (Dark Mode) */
-                <svg className="w-5 h-5 text-slate-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <circle cx="12" cy="12" r="4" fill="currentColor" />
-                  <ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)" className="text-amber-500" stroke="currentColor" />
-                  <path d="M5 10.5c2-3 12-3 14 0" className="text-cyan-600" stroke="currentColor" strokeLinecap="round" />
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                  {/* Outer glowing accretion disk (back) */}
+                  <ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-20 12 12)" stroke="#f59e0b" strokeWidth="1.6" strokeOpacity="0.85" />
+                  {/* Photon ring */}
+                  <circle cx="12" cy="12" r="5" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.4" />
+                  {/* Event horizon core */}
+                  <circle cx="12" cy="12" r="4" fill="#020617" />
+                  {/* Front accretion arc */}
+                  <path d="M3.2 14.8c2.8 1.6 14.8-1.6 17.6-5.6" stroke="#f97316" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               )}
             </button>
