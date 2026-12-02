@@ -195,7 +195,30 @@ export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
       </div>
     `;
 
-    // Prefer Resend HTTPS API when RESEND_API_KEY is configured (works on Render free tier)
+    // 1. Prefer Brevo HTTPS API when BREVO_API_KEY is configured (works on Render free tier for any recipient)
+    if (process.env.BREVO_API_KEY) {
+      const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          sender: { name: 'CinoCart India', email: process.env.EMAIL_USER || 'cinocart@gmail.com' },
+          to: [{ email: toEmail }],
+          subject: `Your CinoCart Password Reset OTP: ${otp}`,
+          htmlContent: html
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        return { ok: false, reason: data?.message || 'Brevo API error' };
+      }
+      return { ok: true };
+    }
+
+    // 2. Fallback to Resend HTTPS API when RESEND_API_KEY is configured
     if (process.env.RESEND_API_KEY) {
       const resp = await fetch('https://api.resend.com/emails', {
         method: 'POST',
