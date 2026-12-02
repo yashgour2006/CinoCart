@@ -123,6 +123,7 @@ const orderSchema = new mongoose.Schema(
         'Delivered',
         'Cancelled',
         'Return Requested',
+        'Return Accepted',
         'Returned'
       ],
       default: 'Pending',

@@ -27,6 +27,7 @@ const statuses = [
   'Delivered',
   'Cancelled',
   'Return Requested',
+  'Return Accepted',
   'Returned'
 ];
 
@@ -375,9 +376,10 @@ const AdminOrdersPage = () => {
                     onChange={(e) => setFulfillmentData({ ...fulfillmentData, orderStatus: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
                   >
-                    {(selectedOrder.orderStatus === 'Return Requested' || selectedOrder.orderStatus === 'Returned') ? (
+                    {(selectedOrder.orderStatus === 'Return Requested' || selectedOrder.orderStatus === 'Return Accepted' || selectedOrder.orderStatus === 'Returned') ? (
                       <>
-                        <option value="Return Requested">Return Requested (Pending Pickup)</option>
+                        <option value="Return Requested">Return Requested (Pending Review)</option>
+                        <option value="Return Accepted">Return Accepted (Pickup Scheduled)</option>
                         <option value="Returned">Returned & Refunded (Completed)</option>
                         <option value="Delivered">Delivered (Return Rejected)</option>
                       </>

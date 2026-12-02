@@ -27,6 +27,7 @@ const statusSteps = [
 const returnSteps = [
   'Delivered',
   'Return Requested',
+  'Return Accepted',
   'Returned'
 ];
 
@@ -107,7 +108,7 @@ const OrderTrackingPage = () => {
   }
 
   const isCancelled = order.orderStatus === 'Cancelled';
-  const isReturnFlow = order.orderStatus === 'Return Requested' || order.orderStatus === 'Returned';
+  const isReturnFlow = order.orderStatus === 'Return Requested' || order.orderStatus === 'Return Accepted' || order.orderStatus === 'Returned';
   const activeSteps = isReturnFlow ? returnSteps : statusSteps;
   const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';
