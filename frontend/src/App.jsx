@@ -28,7 +28,8 @@ import { useAuth } from './context/AuthContext';
 
 // Protected Customer Route
 const ProtectedRoute = ({ children }) => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return null;
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -37,7 +38,8 @@ const ProtectedRoute = ({ children }) => {
 
 // Protected Admin Route
 const AdminRoute = ({ children }) => {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, loading } = useAuth();
+  if (loading) return null;
   if (!user) {
     return <Navigate to="/login?redirect=admin" replace />;
   }
