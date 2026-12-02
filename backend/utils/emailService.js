@@ -205,7 +205,7 @@ export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          sender: { name: 'CinoCart India', email: process.env.EMAIL_USER || 'cinocart@gmail.com' },
+          sender: { name: 'CinoCart India', email: process.env.BREVO_SENDER_EMAIL || 'yashgour101@gmail.com' },
           to: [{ email: toEmail }],
           subject: `Your CinoCart Password Reset OTP: ${otp}`,
           htmlContent: html
