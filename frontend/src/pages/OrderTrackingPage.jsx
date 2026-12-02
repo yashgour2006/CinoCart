@@ -25,9 +25,11 @@ const statusSteps = [
 ];
 
 const returnSteps = [
-  'Delivered',
   'Return Requested',
-  'Return Accepted',
+  'Return Approved',
+  'Pickup Scheduled',
+  'In Transit',
+  'Delivered to Warehouse',
   'Returned'
 ];
 
@@ -108,7 +110,8 @@ const OrderTrackingPage = () => {
   }
 
   const isCancelled = order.orderStatus === 'Cancelled';
-  const isReturnFlow = order.orderStatus === 'Return Requested' || order.orderStatus === 'Return Accepted' || order.orderStatus === 'Returned';
+  const returnStatuses = ['Return Requested', 'Action Required', 'Return Approved', 'Return Rejected', 'Pickup Scheduled', 'In Transit', 'Pickup Failed', 'Delivered to Warehouse', 'Refund Initiated', 'Return Accepted', 'Returned'];
+  const isReturnFlow = returnStatuses.includes(order.orderStatus);
   const activeSteps = isReturnFlow ? returnSteps : statusSteps;
   const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';

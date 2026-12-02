@@ -376,12 +376,18 @@ const AdminOrdersPage = () => {
                     onChange={(e) => setFulfillmentData({ ...fulfillmentData, orderStatus: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
                   >
-                    {(selectedOrder.orderStatus === 'Return Requested' || selectedOrder.orderStatus === 'Return Accepted' || selectedOrder.orderStatus === 'Returned') ? (
+                    {(selectedOrder.orderStatus === 'Return Requested' || selectedOrder.orderStatus === 'Action Required' || selectedOrder.orderStatus === 'Return Approved' || selectedOrder.orderStatus === 'Return Rejected' || selectedOrder.orderStatus === 'Pickup Scheduled' || selectedOrder.orderStatus === 'In Transit' || selectedOrder.orderStatus === 'Pickup Failed' || selectedOrder.orderStatus === 'Delivered to Warehouse' || selectedOrder.orderStatus === 'Refund Initiated' || selectedOrder.orderStatus === 'Return Accepted' || selectedOrder.orderStatus === 'Returned') ? (
                       <>
                         <option value="Return Requested">Return Requested (Pending Review)</option>
-                        <option value="Return Accepted">Return Accepted (Pickup Scheduled)</option>
-                        <option value="Returned">Returned & Refunded (Completed)</option>
-                        <option value="Delivered">Delivered (Return Rejected)</option>
+                        <option value="Action Required">Action Required (More Info Needed)</option>
+                        <option value="Return Approved">Return Approved</option>
+                        <option value="Return Rejected">Return Rejected</option>
+                        <option value="Pickup Scheduled">Pickup Scheduled</option>
+                        <option value="In Transit">In Transit (Picked Up)</option>
+                        <option value="Pickup Failed">Pickup Failed / Rescheduled</option>
+                        <option value="Delivered to Warehouse">Delivered to Warehouse (Quality Check)</option>
+                        <option value="Refund Initiated">Refund / Replacement Initiated</option>
+                        <option value="Returned">Return Completed (Closed)</option>
                       </>
                     ) : (
                       <>
