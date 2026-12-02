@@ -26,7 +26,8 @@ const statuses = [
   'Out for Delivery',
   'Delivered',
   'Cancelled',
-  'Return Requested'
+  'Return Requested',
+  'Returned'
 ];
 
 const AdminOrdersPage = () => {
