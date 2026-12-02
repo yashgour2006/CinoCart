@@ -164,6 +164,26 @@ const OrderTrackingPage = () => {
           <Truck className="w-4 h-4 text-cyan-600" /> {isReturnFlow ? 'Return & Refund Progress' : 'Live Delivery Progress'}
         </h2>
 
+        {isReturnFlow && (
+          <div className="p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-cyan-900 dark:text-cyan-200">
+                {order.orderStatus === 'Return Approved' || order.orderStatus === 'Pickup Scheduled'
+                  ? '📦 Return Approved — Pickup will be completed within 1–2 business days'
+                  : `📦 Return Status: ${order.orderStatus}`}
+              </p>
+              <p className="text-[11px] text-cyan-700 dark:text-cyan-300">
+                {order.orderStatus === 'Return Rejected'
+                  ? 'Your return request could not be approved. Please contact support for details.'
+                  : 'Please keep the item ready in its original packaging. Our courier partner will pick it up within 1–2 days.'}
+              </p>
+            </div>
+            <span className="text-[11px] font-mono font-semibold text-cyan-700 dark:text-cyan-300 flex-shrink-0">
+              Updated: {formatDate(order.updatedAt || order.createdAt)}
+            </span>
+          </div>
+        )}
+
         {!isCancelled ? (
           <div className="relative">
             {/* Progress bar background line */}
