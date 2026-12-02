@@ -173,9 +173,23 @@ const OrderTrackingPage = () => {
                   : `📦 Return Status: ${order.orderStatus}`}
               </p>
               <p className="text-[11px] text-cyan-700 dark:text-cyan-300">
-                {order.orderStatus === 'Return Rejected'
+                {order.orderStatus === 'Return Approved' || order.orderStatus === 'Pickup Scheduled'
+                  ? 'Please keep the item ready in its original packaging. Our courier partner will pick it up within 1–2 business days.'
+                  : order.orderStatus === 'Return Rejected'
                   ? 'Your return request could not be approved. Please contact support for details.'
-                  : 'Please keep the item ready in its original packaging. Our courier partner will pick it up within 1–2 days.'}
+                  : order.orderStatus === 'Action Required'
+                  ? 'More information is needed to process your return. Please check your email or contact support.'
+                  : order.orderStatus === 'In Transit'
+                  ? 'Your returned item has been picked up and is on its way back to the warehouse.'
+                  : order.orderStatus === 'Pickup Failed'
+                  ? 'Pickup attempt was unsuccessful. Our courier partner will reschedule the pickup shortly.'
+                  : order.orderStatus === 'Delivered to Warehouse'
+                  ? 'Your returned item has reached the warehouse and is undergoing a quality check.'
+                  : order.orderStatus === 'Refund Initiated'
+                  ? 'Your refund or replacement has been initiated and will reflect shortly.'
+                  : order.orderStatus === 'Returned'
+                  ? 'Your return is completed and closed. Thank you for shopping with CinoCart.'
+                  : 'Your return request is under review. We will update you once it is approved.'}
               </p>
             </div>
             <span className="text-[11px] font-mono font-semibold text-cyan-700 dark:text-cyan-300 flex-shrink-0">
