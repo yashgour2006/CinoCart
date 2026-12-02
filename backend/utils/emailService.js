@@ -182,8 +182,43 @@ export const sendOrderConfirmationEmail = async (order, recipientEmail) => {
 
 export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
   try {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS || !toEmail) {
-      return { ok: false, reason: 'EMAIL_USER or EMAIL_PASS is not configured on backend' };
+    if (!toEmail) return { ok: false, reason: 'Recipient email is missing' };
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+        <h2 style="color: #0891b2; margin-top: 0;">CinoCart Password Reset</h2>
+        <p style="color: #374151; font-size: 14px;">Use the 6-digit OTP below to reset your password. It expires in 15 minutes.</p>
+        <div style="background: #ecfeff; color: #0e7490; font-size: 28px; font-weight: bold; letter-spacing: 6px; text-align: center; padding: 16px; border-radius: 8px; margin: 20px 0;">
+          ${otp}
+        </div>
+        <p style="color: #6b7280; font-size: 12px;">If you did not request this, please ignore this email.</p>
+      </div>
+    `;
+
+    // Prefer Resend HTTPS API when RESEND_API_KEY is configured (works on Render free tier)
+    if (process.env.RESEND_API_KEY) {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM || 'CinoCart <onboarding@resend.dev>',
+          to: [toEmail],
+          subject: `Your CinoCart Password Reset OTP: ${otp}`,
+          html
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        return { ok: false, reason: data?.message || 'Resend API error' };
+      }
+      return { ok: true };
+    }
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      return { ok: false, reason: 'RESEND_API_KEY or EMAIL_USER/EMAIL_PASS is not configured on backend' };
     }
     const transporter = getTransporter();
     if (!transporter) return { ok: false, reason: 'Email transporter could not be initialized' };
@@ -191,16 +226,7 @@ export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
       from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
       to: toEmail,
       subject: `Your CinoCart Password Reset OTP: ${otp}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-          <h2 style="color: #7c3aed; margin-top: 0;">CinoCart Password Reset</h2>
-          <p style="color: #374151; font-size: 14px;">Use the 6-digit OTP below to reset your password. It expires in 15 minutes.</p>
-          <div style="background: #f5f3ff; color: #5b21b6; font-size: 28px; font-weight: bold; letter-spacing: 6px; text-align: center; padding: 16px; border-radius: 8px; margin: 20px 0;">
-            ${otp}
-          </div>
-          <p style="color: #6b7280; font-size: 12px;">If you did not request this, please ignore this email.</p>
-        </div>
-      `
+      html
     });
     return { ok: true };
   } catch (error) {
