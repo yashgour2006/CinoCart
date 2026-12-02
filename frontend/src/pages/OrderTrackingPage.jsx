@@ -24,6 +24,12 @@ const statusSteps = [
   'Delivered'
 ];
 
+const returnSteps = [
+  'Delivered',
+  'Return Requested',
+  'Returned'
+];
+
 const OrderTrackingPage = () => {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -100,9 +106,10 @@ const OrderTrackingPage = () => {
     );
   }
 
-  const currentStepIndex = statusSteps.indexOf(order.orderStatus);
   const isCancelled = order.orderStatus === 'Cancelled';
-  const isReturnRequested = order.orderStatus === 'Return Requested';
+  const isReturnFlow = order.orderStatus === 'Return Requested' || order.orderStatus === 'Returned';
+  const activeSteps = isReturnFlow ? returnSteps : statusSteps;
+  const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';
   const canReturn = order.orderStatus === 'Delivered';
 
@@ -150,7 +157,7 @@ const OrderTrackingPage = () => {
       {/* Visual Tracking Stepper */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-6">
         <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-          <Truck className="w-4 h-4 text-cyan-600" /> Live Delivery Progress
+          <Truck className="w-4 h-4 text-cyan-600" /> {isReturnFlow ? 'Return & Refund Progress' : 'Live Delivery Progress'}
         </h2>
 
         {!isCancelled ? (
@@ -158,8 +165,8 @@ const OrderTrackingPage = () => {
             {/* Progress bar background line */}
             <div className="hidden sm:block absolute top-5 left-6 right-6 h-1 bg-gray-200 dark:bg-gray-700 -z-0" />
             
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-4 relative z-10">
-              {statusSteps.map((step, idx) => {
+            <div className={`grid ${isReturnFlow ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-6'} gap-4 relative z-10`}>
+              {activeSteps.map((step, idx) => {
                 const isPassed = currentStepIndex >= idx;
                 const isCurrent = currentStepIndex === idx;
 
