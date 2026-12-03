@@ -170,39 +170,6 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
-        {/* Order Fulfillment Workflow Guide */}
-        <div className="p-6 bg-gradient-to-r from-teal-900 via-indigo-900 to-slate-900 text-white rounded-3xl shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="px-3 py-1 bg-white/20 rounded-full text-[10px] font-bold uppercase tracking-wider">
-              Order Fulfillment Guide
-            </span>
-            <span className="text-xs text-teal-300 font-medium">Standard Dispatch Workflow</span>
-          </div>
-          <h3 className="text-lg font-bold font-heading">
-            How to Fulfill Customer Orders:
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div className="p-3 bg-white/10 rounded-2xl space-y-1">
-              <span className="font-bold text-amber-300">Step 1: Check Order</span>
-              <p className="text-gray-300 text-[11px]">
-                Open the customer order to review the item, quantities, and customer shipping address.
-              </p>
-            </div>
-            <div className="p-3 bg-white/10 rounded-2xl space-y-1">
-              <span className="font-bold text-amber-300">Step 2: Dispatch / Supplier Order</span>
-              <p className="text-gray-300 text-[11px]">
-                Use 1-click address copy to book dispatch or purchase the item for the customer.
-              </p>
-            </div>
-            <div className="p-3 bg-white/10 rounded-2xl space-y-1">
-              <span className="font-bold text-amber-300">Step 3: Update Tracking</span>
-              <p className="text-gray-300 text-[11px]">
-                Save the courier AWB tracking number so the customer can track the delivery live.
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Recent Orders Table */}
         <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700">
