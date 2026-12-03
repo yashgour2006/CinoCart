@@ -179,6 +179,7 @@ const OrderTrackingPage = () => {
   const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';
   const canReturn = order.orderStatus === 'Delivered';
+  const isDelivered = order.orderStatus === 'Delivered';
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -408,6 +409,14 @@ const OrderTrackingPage = () => {
               </button>
             )}
 
+            {canReturn && (
+              <Link
+                to={`/product/${order.orderItems?.[0]?.product?._id || order.orderItems?.[0]?.product}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 rounded-xl text-xs font-bold transition-colors"
+              >
+                ⭐ Rate & Review Product
+              </Link>
+            )}
             {canReturn && (
               <button
                 onClick={() => setShowReturnModal(true)}

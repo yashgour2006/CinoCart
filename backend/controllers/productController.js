@@ -370,6 +370,7 @@ export const createProductReview = async (req, res) => {
       const hasPurchased = mockOrders.some(
         (o) =>
           o.user === req.user._id &&
+          o.orderStatus === 'Delivered' &&
           o.orderItems.some((item) => (item.product?._id || item.product) === req.params.id)
       );
 
@@ -403,6 +404,7 @@ export const createProductReview = async (req, res) => {
     const OrderModel = (await import('../models/Order.js')).default;
     const hasBought = await OrderModel.findOne({
       user: req.user._id,
+      orderStatus: 'Delivered',
       'orderItems.product': product._id
     });
 
