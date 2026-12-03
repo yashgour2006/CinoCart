@@ -263,13 +263,15 @@ export const sendOrderStatusEmail = async (order, recipientEmail, status) => {
     if (!recipientEmail) return false;
 
     const statusMessages = {
+      'Confirmed': `Great news! Your order #${order.orderId || order._id} has been confirmed and is being prepared for dispatch.`,
+      'Shipped': `Your order #${order.orderId || order._id} has been shipped${order.trackingNumber ? ` (Courier: ${order.courierPartner || 'Delhivery'}, Tracking: ${order.trackingNumber})` : ''}.`,
+      'Out for Delivery': `Your order #${order.orderId || order._id} is out for delivery today! Please keep your phone handy.`,
+      'Delivered': `Your order #${order.orderId || order._id} has been delivered! Thank you for shopping with CinoCart.`,
       'Return Approved': 'Your return request has been approved! Pickup will be completed within 1–2 business days.',
       'Return Rejected': 'Your return request could not be approved. Please contact support for details.',
       'Pickup Scheduled': 'Your return pickup has been scheduled and will be completed within 1–2 business days.',
       'Refund Initiated': `Your refund of ${formatINR(order.totalPrice)} has been initiated and will reflect in your account shortly.`,
-      'Returned': `Your return is completed and your refund of ${formatINR(order.totalPrice)} has been processed.`,
-      'Shipped': `Your order #${order.orderId || order._id} has been shipped${order.trackingNumber ? ` (Tracking: ${order.trackingNumber})` : ''}.`,
-      'Delivered': `Your order #${order.orderId || order._id} has been delivered! Thank you for shopping with CinoCart.`
+      'Returned': `Your return is completed and your refund of ${formatINR(order.totalPrice)} has been processed.`
     };
 
     const message = statusMessages[status] || `Your order #${order.orderId || order._id} status is now: ${status}.`;
@@ -277,15 +279,39 @@ export const sendOrderStatusEmail = async (order, recipientEmail, status) => {
       ? `Refund Update: #${order.orderId || order._id} - CinoCart`
       : `Order Update (${status}): #${order.orderId || order._id} - CinoCart`;
 
+    const itemsHtml = (order.orderItems || []).map((item) => `
+      <tr>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #e5e7eb; width: 64px;">
+          ${item.image ? `<img src="${item.image}" alt="${item.name}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid #e5e7eb;" />` : ''}
+        </td>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #e5e7eb;">
+          <div style="font-weight: bold; color: #111827; font-size: 13px;">${item.name}</div>
+          <div style="color: #6b7280; font-size: 11px;">Size: ${item.size || 'Free Size'} &bull; Qty: ${item.qty}</div>
+        </td>
+        <td style="padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: right; font-weight: bold; color: #111827; font-size: 13px;">
+          ${formatINR(item.price * item.qty)}
+        </td>
+      </tr>
+    `).join('');
+
     const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 550px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;">
         <h2 style="color: #0891b2; margin-top: 0;">CinoCart Order Update</h2>
         <p style="color: #374151; font-size: 14px;">Hi ${order.shippingAddress?.name || 'Customer'},</p>
         <p style="color: #374151; font-size: 14px;">${message}</p>
         <div style="background: #ecfeff; color: #0e7490; font-size: 14px; font-weight: bold; padding: 12px 16px; border-radius: 8px; margin: 16px 0;">
           Order ID: #${order.orderId || order._id} &bull; Status: ${status}
         </div>
-        <p style="color: #6b7280; font-size: 12px;">Need help? Reply to this email or contact cinocart@gmail.com.</p>
+        ${itemsHtml ? `
+          <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+            <tbody>${itemsHtml}</tbody>
+          </table>
+        ` : ''}
+        <div style="font-size: 13px; color: #374151; background: #f9fafb; padding: 12px 16px; border-radius: 8px; margin-top: 12px;">
+          <strong>Total (${order.paymentMethod || 'COD'}):</strong> ${formatINR(order.totalPrice)}<br/>
+          <strong>Delivery Address:</strong> ${order.shippingAddress?.houseNumber || ''}, ${order.shippingAddress?.street || ''}, ${order.shippingAddress?.city || ''} - ${order.shippingAddress?.pinCode || ''}
+        </div>
+        <p style="color: #6b7280; font-size: 12px; margin-top: 20px;">Need help? Reply to this email or contact cinocart@gmail.com.</p>
       </div>
     `;
 

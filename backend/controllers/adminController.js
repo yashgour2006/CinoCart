@@ -289,7 +289,7 @@ export const updateOrderStatus = async (req, res) => {
     });
 
     const updatedOrder = await order.save();
-    if (orderStatus && ['Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned', 'Shipped', 'Delivered'].includes(orderStatus)) {
+    if (orderStatus && ['Confirmed', 'Shipped', 'Out for Delivery', 'Delivered', 'Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned'].includes(orderStatus)) {
       sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
         console.error('Status email error:', err.message)
       );
@@ -332,7 +332,7 @@ export const setDeliveryDate = async (req, res) => {
     });
 
     const updatedOrder = await order.save();
-    if (orderStatus && ['Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned', 'Shipped', 'Delivered'].includes(orderStatus)) {
+    if (orderStatus && ['Confirmed', 'Shipped', 'Out for Delivery', 'Delivered', 'Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned'].includes(orderStatus)) {
       sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
         console.error('Status email error:', err.message)
       );
