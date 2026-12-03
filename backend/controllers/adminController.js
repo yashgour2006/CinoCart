@@ -4,6 +4,7 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 import { getDbStatus } from '../config/db.js';
+import { sendOrderStatusEmail } from '../utils/emailService.js';
 import { mockOrders, mockProducts, mockUsers } from '../utils/mockStore.js';
 
 // @desc    Get Admin Dashboard KPI metrics
@@ -258,7 +259,7 @@ export const updateOrderStatus = async (req, res) => {
       return res.json({ success: true, data: order });
     }
 
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id).populate('user', 'name email');
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
@@ -288,6 +289,11 @@ export const updateOrderStatus = async (req, res) => {
     });
 
     const updatedOrder = await order.save();
+    if (orderStatus && ['Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned', 'Shipped', 'Delivered'].includes(orderStatus)) {
+      sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
+        console.error('Status email error:', err.message)
+      );
+    }
     res.json({ success: true, data: updatedOrder });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -313,7 +319,7 @@ export const setDeliveryDate = async (req, res) => {
       return res.json({ success: true, data: order });
     }
 
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id).populate('user', 'name email');
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
@@ -326,6 +332,11 @@ export const setDeliveryDate = async (req, res) => {
     });
 
     const updatedOrder = await order.save();
+    if (orderStatus && ['Return Approved', 'Return Rejected', 'Pickup Scheduled', 'Refund Initiated', 'Returned', 'Shipped', 'Delivered'].includes(orderStatus)) {
+      sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
+        console.error('Status email error:', err.message)
+      );
+    }
     res.json({ success: true, data: updatedOrder });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

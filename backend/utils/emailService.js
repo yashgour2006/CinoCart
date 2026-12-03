@@ -257,3 +257,67 @@ export const sendPasswordResetOtpEmail = async (toEmail, otp) => {
     return { ok: false, reason: error.message };
   }
 };
+
+export const sendOrderStatusEmail = async (order, recipientEmail, status) => {
+  try {
+    if (!recipientEmail) return false;
+
+    const statusMessages = {
+      'Return Approved': 'Your return request has been approved! Pickup will be completed within 1–2 business days.',
+      'Return Rejected': 'Your return request could not be approved. Please contact support for details.',
+      'Pickup Scheduled': 'Your return pickup has been scheduled and will be completed within 1–2 business days.',
+      'Refund Initiated': `Your refund of ${formatINR(order.totalPrice)} has been initiated and will reflect in your account shortly.`,
+      'Returned': `Your return is completed and your refund of ${formatINR(order.totalPrice)} has been processed.`,
+      'Shipped': `Your order #${order.orderId || order._id} has been shipped${order.trackingNumber ? ` (Tracking: ${order.trackingNumber})` : ''}.`,
+      'Delivered': `Your order #${order.orderId || order._id} has been delivered! Thank you for shopping with CinoCart.`
+    };
+
+    const message = statusMessages[status] || `Your order #${order.orderId || order._id} status is now: ${status}.`;
+    const subject = status === 'Refund Initiated' || status === 'Returned'
+      ? `Refund Update: #${order.orderId || order._id} - CinoCart`
+      : `Order Update (${status}): #${order.orderId || order._id} - CinoCart`;
+
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 550px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+        <h2 style="color: #0891b2; margin-top: 0;">CinoCart Order Update</h2>
+        <p style="color: #374151; font-size: 14px;">Hi ${order.shippingAddress?.name || 'Customer'},</p>
+        <p style="color: #374151; font-size: 14px;">${message}</p>
+        <div style="background: #ecfeff; color: #0e7490; font-size: 14px; font-weight: bold; padding: 12px 16px; border-radius: 8px; margin: 16px 0;">
+          Order ID: #${order.orderId || order._id} &bull; Status: ${status}
+        </div>
+        <p style="color: #6b7280; font-size: 12px;">Need help? Reply to this email or contact cinocart@gmail.com.</p>
+      </div>
+    `;
+
+    if (process.env.BREVO_API_KEY) {
+      const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          sender: { name: 'CinoCart India', email: process.env.BREVO_SENDER_EMAIL || 'yashgour101@gmail.com' },
+          to: [{ email: recipientEmail }],
+          subject,
+          htmlContent: html
+        })
+      });
+      return resp.ok;
+    }
+
+    const transporter = getTransporter();
+    if (!transporter) return false;
+    await transporter.sendMail({
+      from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
+      to: recipientEmail,
+      subject,
+      html
+    });
+    return true;
+  } catch (error) {
+    console.error('[EmailService Error]: Failed to send status email:', error.message);
+    return false;
+  }
+};
