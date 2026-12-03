@@ -209,23 +209,25 @@ const Navbar = () => {
               </Link>
             )}
 
-            {/* Shopping Cart */}
-            <Link
-              to="/cart"
-              className="flex items-center gap-2 px-3 py-2 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 rounded-full hover:bg-cyan-100 dark:hover:bg-cyan-950/70 transition-colors relative group"
-            >
-              <div className="relative">
-                <Atom className="w-5 h-5" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-cyan-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </div>
-              <span className="hidden lg:inline text-xs font-bold text-gray-800 dark:text-gray-200">
-                {subtotal > 0 ? formatINR(subtotal) : 'Cart'}
-              </span>
-            </Link>
+            {/* Shopping Cart (Customers only) */}
+            {!isAdmin && (
+              <Link
+                to="/cart"
+                className="flex items-center gap-2 px-3 py-2 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-600 dark:text-cyan-400 rounded-full hover:bg-cyan-100 dark:hover:bg-cyan-950/70 transition-colors relative group"
+              >
+                <div className="relative">
+                  <Atom className="w-5 h-5" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2 bg-cyan-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      {cartCount}
+                    </span>
+                  )}
+                </div>
+                <span className="hidden lg:inline text-xs font-bold text-gray-800 dark:text-gray-200">
+                  {subtotal > 0 ? formatINR(subtotal) : 'Cart'}
+                </span>
+              </Link>
+            )}
 
             {/* User Account / Admin Menu */}
             <div ref={userMenuRef} className="relative">
