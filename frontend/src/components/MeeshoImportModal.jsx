@@ -29,7 +29,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
     sourceUrl: '',
     sku: '',
     stock: 50,
-    sizes: 'Free Size',
+    sizes: 'S, M, L, XL, XXL',
     colors: 'Standard',
     shippingCharge: 0,
     isTrending: false,
@@ -317,7 +317,16 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                 </label>
                 <select
                   value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  onChange={(e) => {
+                    const cat = e.target.value;
+                    const wearableCats = ['Ethnic Wear', 'Western Wear', "Men's Fashion", 'Kids & Baby'];
+                    const nextSizes = wearableCats.includes(cat)
+                      ? 'S, M, L, XL, XXL'
+                      : cat === 'Footwear'
+                      ? '6, 7, 8, 9, 10'
+                      : 'Free Size';
+                    setFormData({ ...formData, category: cat, sizes: nextSizes });
+                  }}
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 >
                   <option value="Ethnic Wear">Ethnic Wear</option>
