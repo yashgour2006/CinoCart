@@ -91,15 +91,6 @@ const Navbar = () => {
       >
         Skip to main content
       </a>
-      {/* Top Promotional Announcement Strip */}
-      <div className="bg-gradient-to-r from-slate-900 via-cyan-800 to-teal-700 text-white text-xs py-1.5 px-4 font-medium text-center flex items-center justify-center gap-3">
-        <span>🚚 FREE Delivery on every order</span>
-        <span className="hidden sm:inline">•</span>
-        <span className="hidden sm:inline">💸 Cash on Delivery Available Across India</span>
-        <span className="hidden md:inline">•</span>
-        <span className="hidden md:inline">⚡ Extra 10% Off on First Order</span>
-      </div>
-
       {/* Main Navbar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-6">
