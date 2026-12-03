@@ -259,9 +259,20 @@ const ProductDetailPage = () => {
         {/* Right: Product Details & Purchase Actions */}
         <div className="space-y-6">
           <div>
-            <span className="inline-block px-2.5 py-1 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 text-xs font-bold uppercase tracking-wider">
-              {product.category}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-block px-2.5 py-1 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 text-xs font-bold uppercase tracking-wider">
+                {product.category}
+              </span>
+              <button
+                type="button"
+                onClick={handleShareProduct}
+                title="Share Product"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl text-xs font-bold transition-all"
+              >
+                {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5 text-cyan-600" />}
+                <span>{copiedShare ? 'Link Copied!' : 'Share'}</span>
+              </button>
+            </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading text-gray-900 dark:text-white mt-2 leading-tight">
               {product.name}
             </h1>
@@ -418,15 +429,6 @@ const ProductDetailPage = () => {
               >
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Buy Now (COD)</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleShareProduct}
-                title="Share Product"
-                className="col-span-2 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all"
-              >
-                {copiedShare ? <Check className="w-4 h-4 text-emerald-500" /> : <Share2 className="w-4 h-4 text-cyan-600" />}
-                <span>{copiedShare ? 'Product Link Copied!' : 'Share Product'}</span>
               </button>
             </div>
 
