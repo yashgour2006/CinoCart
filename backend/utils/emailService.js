@@ -347,3 +347,54 @@ export const sendOrderStatusEmail = async (order, recipientEmail, status) => {
     return false;
   }
 };
+
+export const sendWelcomeEmail = async (userName, toEmail) => {
+  try {
+    if (!toEmail) return false;
+
+    const subject = 'Welcome to CinoCart India! ⚛️';
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 550px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;">
+        <h2 style="color: #0891b2; margin-top: 0;">Welcome to CinoCart, ${userName || 'Shopper'}! 🎉</h2>
+        <p style="color: #374151; font-size: 14px; line-height: 1.6;">
+          Thank you for creating an account with <strong>CinoCart India</strong>! You can now browse trending products, earn <strong>CC Coins</strong> on every order, and track deliveries in real time.
+        </p>
+        <div style="background: #ecfeff; color: #0e7490; font-size: 13px; font-weight: bold; padding: 12px 16px; border-radius: 8px; margin: 16px 0;">
+          🎟️ Welcome Offer: Use code <span style="font-family: monospace; background: #ffffff; padding: 2px 6px; border-radius: 4px;">FIRST100</span> for ₹100 OFF on your first order (min ₹299)!
+        </div>
+        <p style="color: #6b7280; font-size: 12px; margin-top: 20px;">Need help? Email us anytime at cinocart@gmail.com.</p>
+      </div>
+    `;
+
+    if (process.env.BREVO_API_KEY) {
+      const resp = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          'api-key': process.env.BREVO_API_KEY,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          sender: { name: 'CinoCart India', email: process.env.BREVO_SENDER_EMAIL || 'yashgour101@gmail.com' },
+          to: [{ email: toEmail }],
+          subject,
+          htmlContent: html
+        })
+      });
+      return resp.ok;
+    }
+
+    const transporter = getTransporter();
+    if (!transporter) return false;
+    await transporter.sendMail({
+      from: `"CinoCart India" <${process.env.EMAIL_USER}>`,
+      to: toEmail,
+      subject,
+      html
+    });
+    return true;
+  } catch (error) {
+    console.error('[EmailService Error]: Failed to send welcome email:', error.message);
+    return false;
+  }
+};

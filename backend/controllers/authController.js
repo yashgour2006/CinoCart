@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
-import { sendPasswordResetOtpEmail } from '../utils/emailService.js';
+import { sendPasswordResetOtpEmail, sendWelcomeEmail } from '../utils/emailService.js';
 
 const mockResetOtps = new Map();
 import { getDbStatus } from '../config/db.js';
@@ -69,6 +69,10 @@ export const registerUser = async (req, res) => {
       phone: phone || '',
       role: 'customer'
     });
+
+    sendWelcomeEmail(user.name, user.email).catch((err) =>
+      console.error('Welcome email error:', err.message)
+    );
 
     res.status(201).json({
       success: true,
