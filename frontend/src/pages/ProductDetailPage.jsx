@@ -4,6 +4,8 @@ import {
   Star,
   Heart,
   ShoppingBag,
+  Share2,
+  Check,
   Zap,
   Truck,
   RotateCcw,
@@ -51,6 +53,26 @@ const ProductDetailPage = () => {
 
   // Added to cart feedback
   const [addedToast, setAddedToast] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const handleShareProduct = async () => {
+    const shareUrl = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: product?.name || 'CinoCart Product',
+          text: `Check out ${product?.name} on CinoCart!`,
+          url: shareUrl
+        });
+        return;
+      } catch (e) { /* fallback to copy */ }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2500);
+    } catch (e) { /* ignore */ }
+  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -396,6 +418,15 @@ const ProductDetailPage = () => {
               >
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Buy Now (COD)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShareProduct}
+                title="Share Product"
+                className="col-span-2 py-2.5 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all"
+              >
+                {copiedShare ? <Check className="w-4 h-4 text-emerald-500" /> : <Share2 className="w-4 h-4 text-cyan-600" />}
+                <span>{copiedShare ? 'Product Link Copied!' : 'Share Product'}</span>
               </button>
             </div>
 

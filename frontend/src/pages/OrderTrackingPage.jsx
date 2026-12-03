@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import {
   Package,
   Truck,
+  FileText,
   CheckCircle2,
   Clock,
   AlertTriangle,
@@ -112,6 +113,68 @@ const OrderTrackingPage = () => {
   const isCancelled = order.orderStatus === 'Cancelled';
   const returnStatuses = ['Return Requested', 'Action Required', 'Return Approved', 'Return Rejected', 'Pickup Scheduled', 'In Transit', 'Pickup Failed', 'Delivered to Warehouse', 'Refund Initiated', 'Return Accepted', 'Returned'];
   const isReturnFlow = returnStatuses.includes(order.orderStatus);
+
+  const handlePrintInvoice = () => {
+    const win = window.open('', '_blank', 'width=800,height=900');
+    if (!win) return;
+    const itemsRows = (order.orderItems || []).map((item) => `
+      <tr>
+        <td style="padding:10px;border-bottom:1px solid #e5e7eb;">${item.name} (${item.size || 'Free Size'})</td>
+        <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:center;">${item.qty}</td>
+        <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">₹${item.price}</td>
+        <td style="padding:10px;border-bottom:1px solid #e5e7eb;text-align:right;">₹${item.price * item.qty}</td>
+      </tr>
+    `).join('');
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><title>CinoCart Invoice - ${order.orderId || order._id}</title></head>
+      <body style="font-family:Arial,sans-serif;padding:32px;color:#111827;max-width:750px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0891b2;padding-bottom:16px;margin-bottom:24px;">
+          <div>
+            <h1 style="margin:0;color:#0891b2;font-size:24px;">CinoCart India</h1>
+            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">Quantum Lab Store &bull; cinocart@gmail.com</p>
+          </div>
+          <div style="text-align:right;">
+            <h2 style="margin:0;font-size:18px;">TAX INVOICE</h2>
+            <p style="margin:4px 0 0;font-size:12px;color:#6b7280;">Order #${order.orderId || order._id}</p>
+            <p style="margin:2px 0 0;font-size:12px;color:#6b7280;">Date: ${formatDate(order.createdAt)}</p>
+          </div>
+        </div>
+        <div style="margin-bottom:24px;font-size:13px;">
+          <strong>Billed & Shipped To:</strong><br/>
+          ${order.shippingAddress?.name || ''}<br/>
+          ${order.shippingAddress?.houseNumber || ''}, ${order.shippingAddress?.street || ''}<br/>
+          ${order.shippingAddress?.city || ''}, ${order.shippingAddress?.state || ''} - ${order.shippingAddress?.pinCode || ''}<br/>
+          Phone: ${order.shippingAddress?.phone || ''}
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;">
+          <thead>
+            <tr style="background:#f3f4f6;text-align:left;">
+              <th style="padding:10px;">Item</th>
+              <th style="padding:10px;text-align:center;">Qty</th>
+              <th style="padding:10px;text-align:right;">Price</th>
+              <th style="padding:10px;text-align:right;">Total</th>
+            </tr>
+          </thead>
+          <tbody>${itemsRows}</tbody>
+        </table>
+        <div style="text-align:right;font-size:13px;line-height:1.8;">
+          <div>Subtotal: <strong>₹${order.itemsPrice || order.totalPrice}</strong></div>
+          <div>Shipping: <strong>${order.shippingPrice === 0 ? 'FREE' : '₹' + order.shippingPrice}</strong></div>
+          ${order.discountPrice > 0 ? `<div style="color:#059669;">Discount / CC Coins: <strong>-₹${order.discountPrice}</strong></div>` : ''}
+          <div style="font-size:16px;margin-top:8px;border-top:1px solid #e5e7eb;padding-top:8px;">
+            Grand Total (${order.paymentMethod}): <strong>₹${order.totalPrice}</strong>
+          </div>
+        </div>
+        <p style="margin-top:40px;font-size:11px;color:#9ca3af;text-align:center;">Thank you for shopping with CinoCart! For support, email cinocart@gmail.com.</p>
+        <script>window.onload = function() { window.print(); }</script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  };
   const activeSteps = isReturnFlow ? returnSteps : statusSteps;
   const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';
@@ -160,9 +223,19 @@ const OrderTrackingPage = () => {
 
       {/* Visual Tracking Stepper */}
       <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-6">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
-          <Truck className="w-4 h-4 text-cyan-600" /> {isReturnFlow ? 'Return & Refund Progress' : 'Live Delivery Progress'}
-        </h2>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
+            <Truck className="w-4 h-4 text-cyan-600" /> {isReturnFlow ? 'Return & Refund Progress' : 'Live Delivery Progress'}
+          </h2>
+          <button
+            type="button"
+            onClick={handlePrintInvoice}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/50 dark:hover:bg-cyan-900/60 text-cyan-700 dark:text-cyan-300 rounded-xl text-xs font-bold transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Download Invoice</span>
+          </button>
+        </div>
 
         {isReturnFlow && (
           <div className="p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
