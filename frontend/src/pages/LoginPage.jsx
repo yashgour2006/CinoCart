@@ -262,17 +262,6 @@ const LoginPage = () => {
                   {submitting ? 'Sending OTP...' : 'Send Reset OTP'}
                 </button>
               </form>
-
-        {googleClientId && (
-          <div className="pt-2 space-y-2">
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
-              <span className="flex-shrink mx-3 text-[11px] text-gray-400 uppercase font-semibold">or</span>
-              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
-            </div>
-            <div ref={googleBtnRef} className="flex justify-center" />
-          </div>
-        )}
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-3">
                 <input
@@ -301,17 +290,6 @@ const LoginPage = () => {
                   {submitting ? 'Resetting...' : 'Reset Password'}
                 </button>
               </form>
-
-        {googleClientId && (
-          <div className="pt-2 space-y-2">
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
-              <span className="flex-shrink mx-3 text-[11px] text-gray-400 uppercase font-semibold">or</span>
-              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
-            </div>
-            <div ref={googleBtnRef} className="flex justify-center" />
-          </div>
-        )}
             )}
           </div>
         )}
