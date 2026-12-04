@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShoppingBag, Lock, Mail, ArrowRight, ShieldCheck, User, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -59,7 +59,48 @@ const LoginPage = () => {
     }
   };
 
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
+  const googleBtnRef = useRef(null);
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+  useEffect(() => {
+    if (!googleClientId || !googleBtnRef.current) return;
+    const initGoogle = () => {
+      if (window.google?.accounts?.id && googleBtnRef.current) {
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (response) => {
+            setSubmitting(true);
+            setErrorMsg('');
+            const res = await googleLogin(response.credential);
+            setSubmitting(false);
+            if (res.success) {
+              navigate(res.user.role === 'admin' ? '/admin' : (redirect ? `/${redirect}` : '/'));
+            } else {
+              setErrorMsg(res.message);
+            }
+          }
+        });
+        window.google.accounts.id.renderButton(googleBtnRef.current, {
+          theme: 'outline',
+          size: 'large',
+          width: '100%',
+          text: 'continue_with'
+        });
+      }
+    };
+
+    if (window.google?.accounts?.id) {
+      initGoogle();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = initGoogle;
+      document.body.appendChild(script);
+    }
+  }, [googleClientId]);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '';
@@ -166,6 +207,17 @@ const LoginPage = () => {
           </button>
         </form>
 
+        {googleClientId && (
+          <div className="pt-2 space-y-2">
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+              <span className="flex-shrink mx-3 text-[11px] text-gray-400 uppercase font-semibold">or</span>
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+            </div>
+            <div ref={googleBtnRef} className="flex justify-center" />
+          </div>
+        )}
+
         <div className="flex items-center justify-between text-xs pt-2">
           <button
             type="button"
@@ -210,6 +262,17 @@ const LoginPage = () => {
                   {submitting ? 'Sending OTP...' : 'Send Reset OTP'}
                 </button>
               </form>
+
+        {googleClientId && (
+          <div className="pt-2 space-y-2">
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+              <span className="flex-shrink mx-3 text-[11px] text-gray-400 uppercase font-semibold">or</span>
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+            </div>
+            <div ref={googleBtnRef} className="flex justify-center" />
+          </div>
+        )}
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-3">
                 <input
@@ -238,6 +301,17 @@ const LoginPage = () => {
                   {submitting ? 'Resetting...' : 'Reset Password'}
                 </button>
               </form>
+
+        {googleClientId && (
+          <div className="pt-2 space-y-2">
+            <div className="relative flex py-1 items-center">
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+              <span className="flex-shrink mx-3 text-[11px] text-gray-400 uppercase font-semibold">or</span>
+              <div className="flex-grow border-t border-gray-200 dark:border-gray-700" />
+            </div>
+            <div ref={googleBtnRef} className="flex justify-center" />
+          </div>
+        )}
             )}
           </div>
         )}

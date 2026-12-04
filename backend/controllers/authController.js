@@ -448,3 +448,88 @@ export const resetPassword = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Authenticate / Register user via Google ID Token
+// @route   POST /api/auth/google
+// @access  Public
+export const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+    if (!credential) {
+      return res.status(400).json({ success: false, message: 'Google credential token is required' });
+    }
+
+    const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    const payload = await verifyRes.json();
+
+    if (!verifyRes.ok || !payload.email || payload.email_verified !== 'true') {
+      return res.status(401).json({ success: false, message: 'Invalid or unverified Google account' });
+    }
+
+    if (process.env.GOOGLE_CLIENT_ID && payload.aud !== process.env.GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ success: false, message: 'Google token audience mismatch' });
+    }
+
+    const cleanEmail = payload.email.toLowerCase();
+    const displayName = payload.name || cleanEmail.split('@')[0];
+
+    if (!getDbStatus()) {
+      let user = mockUsers.find(u => u.email === cleanEmail);
+      if (!user) {
+        user = {
+          _id: `user_${Date.now()}`,
+          name: displayName,
+          email: cleanEmail,
+          phone: '',
+          role: 'customer',
+          addresses: [],
+          wishlist: [],
+          ccCoins: 0,
+          createdAt: new Date().toISOString()
+        };
+        mockUsers.push(user);
+      }
+      return res.json({
+        success: true,
+        data: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone || '',
+          role: user.role,
+          ccCoins: user.ccCoins || 0,
+          token: generateToken(user._id)
+        }
+      });
+    }
+
+    let user = await User.findOne({ email: cleanEmail });
+    if (!user) {
+      user = await User.create({
+        name: displayName,
+        email: cleanEmail,
+        password: `GoogleAuth_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+        phone: '',
+        role: 'customer'
+      });
+      sendWelcomeEmail(user.name, user.email).catch((err) =>
+        console.error('Welcome email error:', err.message)
+      );
+    }
+
+    res.json({
+      success: true,
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        role: user.role,
+        ccCoins: user.ccCoins || 0,
+        token: generateToken(user._id)
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

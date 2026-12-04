@@ -122,6 +122,23 @@ export const AuthProvider = ({ children }) => {
 
   const isAdmin = user?.role === 'admin';
 
+  const googleLogin = async (credential) => {
+    setAuthError(null);
+    try {
+      const res = await api.post('/auth/google', { credential });
+      if (res.data?.success) {
+        const userData = res.data.data;
+        setUser(userData);
+        return { success: true, user: userData };
+      }
+      return { success: false, message: res.data?.message || 'Google login failed' };
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Google login failed';
+      setAuthError(msg);
+      return { success: false, message: msg };
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -130,6 +147,7 @@ export const AuthProvider = ({ children }) => {
         authError,
         isAdmin,
         login,
+        googleLogin,
         register,
         logout,
         updateProfile,
