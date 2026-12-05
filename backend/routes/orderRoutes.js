@@ -7,11 +7,14 @@ import {
   requestReturn,
   createRazorpayOrder,
   verifyRazorpayPayment,
-  validateCouponEndpoint
+  validateCouponEndpoint,
+  getCodCharge
 } from '../controllers/orderController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
+
+router.get('/cod-charge', getCodCharge);
 
 router.route('/')
   .post(protect, createOrder);

@@ -130,8 +130,17 @@ const CheckoutPage = () => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponError, setCouponError] = useState('');
   const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [codCharge, setCodCharge] = useState(0);
+
+  useEffect(() => {
+    api.get('/orders/cod-charge').then((res) => {
+      if (res.data?.success) setCodCharge(Number(res.data.data.codCharge || 0));
+    }).catch(() => {});
+  }, []);
+
+  const activeCodFee = paymentMethod === 'COD' ? codCharge : 0;
   const couponDiscount = appliedCoupon ? appliedCoupon.discount : 0;
-  const afterCouponTotal = Math.max(0, totalAmount - couponDiscount);
+  const afterCouponTotal = Math.max(0, totalAmount + activeCodFee - couponDiscount);
   const coinsDiscount = useCoins ? Math.min(userCoins, afterCouponTotal) : 0;
   const finalPayable = Math.max(0, afterCouponTotal - coinsDiscount);
   const coinsToEarn = Math.floor(finalPayable / 100) * 10;
@@ -860,6 +869,12 @@ const CheckoutPage = () => {
                 <span>Delivery</span>
                 <span>{shippingCharge === 0 ? <strong className="text-emerald-600">FREE</strong> : formatINR(shippingCharge)}</span>
               </div>
+              {paymentMethod === 'COD' && codCharge > 0 && (
+                <div className="flex justify-between text-amber-600 dark:text-amber-400 font-semibold">
+                  <span>COD Handling Fee</span>
+                  <span>+{formatINR(codCharge)}</span>
+                </div>
+              )}
               {appliedCoupon && couponDiscount > 0 && (
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
                   <span>🎟️ Coupon ({appliedCoupon.code})</span>

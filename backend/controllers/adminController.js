@@ -592,3 +592,26 @@ export const meeshoUrlAssistant = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Update COD extra charge setting
+// @route   PUT /api/admin/settings/cod-charge
+// @access  Private/Admin
+export const updateCodCharge = async (req, res) => {
+  try {
+    const codCharge = Math.max(0, Number(req.body.codCharge || 0));
+    if (!getDbStatus()) {
+      const { setMockCodCharge } = await import('./orderController.js');
+      setMockCodCharge(codCharge);
+      return res.json({ success: true, data: { codCharge } });
+    }
+    const Setting = (await import('../models/Setting.js')).default;
+    await Setting.findOneAndUpdate(
+      { key: 'codCharge' },
+      { value: codCharge },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, data: { codCharge } });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import Setting from '../models/Setting.js';
 import { getDbStatus } from '../config/db.js';
 import { mockOrders, mockProducts, persistMockStore } from '../utils/mockStore.js';
 import { sendOrderConfirmationEmail } from '../utils/emailService.js';
@@ -25,6 +26,26 @@ const calculateCouponDiscount = (code, orderAmount) => {
   if (coupon.maxDiscount) discount = Math.min(discount, coupon.maxDiscount);
   discount = Math.min(discount, orderAmount);
   return { valid: true, discount, code: String(code).trim().toUpperCase(), label: coupon.label };
+};
+
+let mockCodCharge = 0;
+export const setMockCodCharge = (val) => { mockCodCharge = Number(val) || 0; };
+export const getCodChargeValue = async () => {
+  if (!getDbStatus()) return mockCodCharge;
+  try {
+    const doc = await Setting.findOne({ key: 'codCharge' });
+    return doc ? Number(doc.value || 0) : 0;
+  } catch (e) {
+    return 0;
+  }
+};
+
+// @desc    Get current COD extra charge
+// @route   GET /api/orders/cod-charge
+// @access  Public
+export const getCodCharge = async (req, res) => {
+  const codCharge = await getCodChargeValue();
+  res.json({ success: true, data: { codCharge } });
 };
 
 // @desc    Validate a promo/coupon code
@@ -81,7 +102,8 @@ export const createOrder = async (req, res) => {
       }
 
 const shippingPrice = 0;
-      let preCoinTotal = Math.max(0, itemsPrice + shippingPrice - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
+      const codFee = paymentMethod === 'COD' ? await getCodChargeValue() : 0;
+      let preCoinTotal = Math.max(0, itemsPrice + shippingPrice + codFee - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
       // CC Coins logic: 10 CC points per 100 spent
       let availableCoins = req.user?.ccCoins || 0;
@@ -176,7 +198,8 @@ const shippingPrice = 0;
     }
 
     const shippingPrice = 0;
-    let preCoinTotal = Math.max(0, itemsPrice + shippingPrice - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
+    const codFee = paymentMethod === 'COD' ? await getCodChargeValue() : 0;
+    let preCoinTotal = Math.max(0, itemsPrice + shippingPrice + codFee - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
     // CC Coin redemption & earning
     let dbUser = null;

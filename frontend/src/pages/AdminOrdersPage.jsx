@@ -57,6 +57,32 @@ const AdminOrdersPage = () => {
   });
   const [updating, setUpdating] = useState(false);
   const [updateMsg, setUpdateMsg] = useState(null);
+  const [codChargeInput, setCodChargeInput] = useState(0);
+  const [savingCod, setSavingCod] = useState(false);
+  const [codSavedMsg, setCodSavedMsg] = useState('');
+
+  useEffect(() => {
+    api.get('/orders/cod-charge').then((res) => {
+      if (res.data?.success) setCodChargeInput(res.data.data.codCharge ?? 0);
+    }).catch(() => {});
+  }, []);
+
+  const handleSaveCodCharge = async (e) => {
+    e.preventDefault();
+    setSavingCod(true);
+    setCodSavedMsg('');
+    try {
+      const res = await api.put('/admin/settings/cod-charge', { codCharge: Number(codChargeInput || 0) });
+      if (res.data?.success) {
+        setCodSavedMsg('Saved!');
+        setTimeout(() => setCodSavedMsg(''), 2500);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error saving COD charge');
+    } finally {
+      setSavingCod(false);
+    }
+  };
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -141,6 +167,26 @@ const AdminOrdersPage = () => {
           <p className="text-xs text-gray-500">
             Process orders, copy customer delivery addresses, and assign live courier tracking details
           </p>
+          <form onSubmit={handleSaveCodCharge} className="mt-3 inline-flex items-center gap-2 bg-white dark:bg-gray-800 px-3 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <label className="text-xs font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">
+              COD Extra Fee (₹):
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={codChargeInput}
+              onChange={(e) => setCodChargeInput(e.target.value)}
+              className="w-20 px-2 py-1 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-bold text-gray-900 dark:text-white"
+            />
+            <button
+              type="submit"
+              disabled={savingCod}
+              className="px-3 py-1 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-xs font-bold disabled:opacity-50"
+            >
+              {savingCod ? '...' : 'Save'}
+            </button>
+            {codSavedMsg && <span className="text-[11px] font-bold text-emerald-600">{codSavedMsg}</span>}
+          </form>
         </div>
 
         {/* Filter Status Tabs */}

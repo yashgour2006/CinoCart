@@ -7,6 +7,7 @@ import {
   setDeliveryDate,
   awardPendingCoins,
   getAllCustomers,
+  updateCodCharge,
   importProductsCSV,
   meeshoUrlAssistant
 } from '../controllers/adminController.js';
@@ -25,6 +26,7 @@ router.put('/orders/:id/status', updateOrderStatus);
 router.put('/orders/:id/delivery-date', setDeliveryDate);
 router.post('/orders/award-pending-coins', awardPendingCoins);
 router.get('/customers', getAllCustomers);
+router.put('/settings/cod-charge', updateCodCharge);
 
 // Meesho dropshipping import assistants
 router.post('/products/import-csv', uploadCSV.single('file'), importProductsCSV);
