@@ -24,6 +24,31 @@ const AdminProductsPage = () => {
   const [statusMsg, setStatusMsg] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [uploadingEditImages, setUploadingEditImages] = useState(false);
+
+  const handleEditImageUpload = async (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploadingEditImages(true);
+    try {
+      const formData = new FormData();
+      for (let i = 0; i < files.length; i++) {
+        formData.append('images', files[i]);
+      }
+      const res = await api.post('/upload/multiple', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      if (res.data?.success && res.data.urls?.length > 0) {
+        const existing = (editForm.imageUrls || '').trim();
+        const combined = existing ? `${existing}\n${res.data.urls.join('\n')}` : res.data.urls.join('\n');
+        setEditForm({ ...editForm, imageUrls: combined });
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Error uploading images');
+    } finally {
+      setUploadingEditImages(false);
+    }
+  };
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -481,9 +506,22 @@ const AdminProductsPage = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
-                  Product Images (Multiple URLs — one per line)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                    Product Images (Upload files or paste URLs)
+                  </label>
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 rounded-xl text-xs font-bold transition-colors">
+                    <span>{uploadingEditImages ? 'Uploading...' : '📁 Choose Files to Upload'}</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleEditImageUpload}
+                      disabled={uploadingEditImages}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
                 <textarea
                   rows={3}
                   value={editForm.imageUrls || ''}
