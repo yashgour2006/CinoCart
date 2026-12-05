@@ -19,7 +19,11 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem('desiDeals_cart', JSON.stringify(cartItems));
   }, [cartItems]);
 
+  const [cartToast, setCartToast] = useState(null);
+
   const addToCart = (product, qty = 1, size = 'Free Size', color = 'Standard') => {
+    setCartToast({ name: product.name || 'Item', qty });
+    setTimeout(() => setCartToast(null), 3000);
     setCartItems(prev => {
       // Find matching item by product id, size and color
       const existingIndex = prev.findIndex(
@@ -111,6 +115,15 @@ export const CartProvider = ({ children }) => {
       }}
     >
       {children}
+      {cartToast && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 bg-slate-900 dark:bg-cyan-600 text-white rounded-2xl shadow-2xl border border-white/10 flex items-center gap-3 text-xs font-bold animate-in fade-in duration-150">
+          <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px]">✓</span>
+          <span className="max-w-[200px] sm:max-w-xs truncate">Added to Cart: {cartToast.name}</span>
+          <a href="/cart" className="text-cyan-300 dark:text-white underline ml-1 flex-shrink-0">
+            View Cart →
+          </a>
+        </div>
+      )}
     </CartContext.Provider>
   );
 };
