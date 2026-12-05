@@ -81,7 +81,8 @@ const AdminProductsPage = () => {
       isTrending: prod.isTrending,
       isBestSeller: prod.isBestSeller,
       isNewArrival: prod.isNewArrival,
-      shippingCharge: prod.shippingCharge || 0
+      shippingCharge: prod.shippingCharge || 0,
+      imageUrls: (prod.images || []).join('\n')
     });
   };
 
@@ -90,6 +91,7 @@ const AdminProductsPage = () => {
     try {
       const formData = {
         ...editForm,
+        images: (editForm.imageUrls || '').split('\n').map(u => u.trim()).filter(Boolean),
         sizes: editForm.sizes.split(',').map(s => s.trim()).filter(Boolean),
         colors: editForm.colors.split(',').map(c => c.trim()).filter(Boolean),
         sellingPrice: Number(editForm.sellingPrice),
@@ -476,6 +478,31 @@ const AdminProductsPage = () => {
                   />
                   <span className="text-xs font-medium text-gray-700 dark:text-gray-300">New Arrival</span>
                 </label>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
+                  Product Images (Multiple URLs — one per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={editForm.imageUrls || ''}
+                  onChange={(e) => setEditForm({ ...editForm, imageUrls: e.target.value })}
+                  placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono text-gray-900 dark:text-gray-100"
+                />
+                {editForm.imageUrls && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {editForm.imageUrls.split('\n').map(u => u.trim()).filter(Boolean).map((url, idx) => (
+                      <img
+                        key={idx}
+                        src={url}
+                        alt={`Preview ${idx + 1}`}
+                        className="w-14 h-14 object-cover rounded-lg border border-gray-200 dark:border-gray-700"
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
