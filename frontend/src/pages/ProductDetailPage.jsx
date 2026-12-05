@@ -6,6 +6,8 @@ import {
   ShoppingBag,
   Share2,
   Check,
+  ChevronLeft,
+  X,
   Zap,
   Truck,
   RotateCcw,
