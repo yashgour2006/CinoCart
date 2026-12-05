@@ -54,6 +54,8 @@ const ProductDetailPage = () => {
   // Added to cart feedback
   const [addedToast, setAddedToast] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
 
   const handleShareProduct = async () => {
     const shareUrl = window.location.href;
@@ -121,9 +123,216 @@ const ProductDetailPage = () => {
             <div className="h-8 bg-gray-200 dark:bg-gray-800 rounded w-3/4" />
             <div className="h-6 bg-gray-200 dark:bg-gray-800 rounded w-1/3" />
             <div className="h-24 bg-gray-200 dark:bg-gray-800 rounded-xl" />
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
-      </div>
+      )}
+    </div>
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+        {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
     );
   }
 
@@ -135,7 +344,76 @@ const ProductDetailPage = () => {
         <Link to="/products" className="inline-block px-5 py-2 bg-cyan-600 text-white rounded-xl text-xs font-semibold">
           Browse Catalog
         </Link>
-      </div>
+        {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
     );
   }
 
@@ -220,7 +498,8 @@ const ProductDetailPage = () => {
               src={images[activeImageIndex] || images[0]}
               alt={product.name}
               crossOrigin="anonymous"
-              className="w-full h-full object-cover transition-all duration-300"
+              onClick={() => setLightboxOpen(true)}
+              className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
             />
             {product.discountPercentage > 0 && (
               <span className="absolute top-4 left-4 px-3 py-1 bg-cyan-600 text-white text-xs font-bold rounded-xl shadow-md">
@@ -235,7 +514,76 @@ const ProductDetailPage = () => {
                 className={`w-5 h-5 ${isWishlisted ? 'fill-cyan-600 text-cyan-600' : ''}`}
               />
             </button>
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {/* Thumbnails */}
           {images.length > 1 && (
@@ -252,9 +600,147 @@ const ProductDetailPage = () => {
                   <img src={img} alt="" crossOrigin="anonymous" className="w-full h-full object-cover" />
                 </button>
               ))}
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
           )}
         </div>
+      )}
+    </div>
+          )}
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
         {/* Right: Product Details & Purchase Actions */}
         <div className="space-y-6">
@@ -272,7 +758,76 @@ const ProductDetailPage = () => {
                 {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5 text-cyan-600" />}
                 <span>{copiedShare ? 'Link Copied!' : 'Share'}</span>
               </button>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold font-heading text-gray-900 dark:text-white mt-2 leading-tight">
               {product.name}
             </h1>
@@ -284,7 +839,76 @@ const ProductDetailPage = () => {
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-bold">
                     <span>{Number(product.rating || 0).toFixed(1)}</span>
                     <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400" />
-                  </div>
+                    {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
                   <span className="text-xs text-gray-500">
                     {reviews.length || product.numReviews} Verified Reviews
                   </span>
@@ -295,8 +919,146 @@ const ProductDetailPage = () => {
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> 100% In Stock
               </span>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
-          </div>
+          )}
+        </div>
+      )}
+    </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {/* Pricing Box */}
           <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-700/60 space-y-1">
@@ -314,7 +1076,76 @@ const ProductDetailPage = () => {
                   </span>
                 </>
               )}
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
             <p className="text-[11px] text-gray-500 dark:text-gray-400">
               Inclusive of all taxes • Free delivery on every order
             </p>
@@ -325,7 +1156,76 @@ const ProductDetailPage = () => {
               <span>
                 Earn <strong>+{Math.floor(product.sellingPrice / 100) * 10} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
               </span>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
 
             {/* Admin Profit Insights Badge (Only visible to admin) */}
             {isAdmin && (
@@ -345,9 +1245,147 @@ const ProductDetailPage = () => {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
             )}
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {/* Sizes Selector */}
           {product.sizes && product.sizes.length > 0 && (
@@ -366,8 +1404,146 @@ const ProductDetailPage = () => {
                     {sz}
                   </button>
                 ))}
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
           )}
 
           {/* Colors Selector */}
@@ -387,8 +1563,146 @@ const ProductDetailPage = () => {
                     {col}
                   </button>
                 ))}
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
           )}
 
           {/* Quantity Selector & Action Buttons */}
@@ -411,8 +1725,146 @@ const ProductDetailPage = () => {
                 >
                   +
                 </button>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
@@ -430,7 +1882,76 @@ const ProductDetailPage = () => {
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Buy Now (COD)</span>
               </button>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
 
             {/* Added Toast */}
             {addedToast && (
@@ -439,9 +1960,147 @@ const ProductDetailPage = () => {
                 <Link to="/cart" className="underline font-bold">
                   View Cart &rarr;
                 </Link>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
             )}
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {/* Delivery & Pincode Checker */}
           <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 space-y-3">
@@ -480,19 +2139,364 @@ const ProductDetailPage = () => {
                 <Truck className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Free Shipping</p>
                 <p className="text-[9px] text-gray-400">Over ₹499</p>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
               <div className="space-y-0.5">
                 <RotateCcw className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">7-Day Returns</p>
                 <p className="text-[9px] text-gray-400">Easy Exchange</p>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
               <div className="space-y-0.5">
                 <ShieldCheck className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">COD Available</p>
                 <p className="text-[9px] text-gray-400">Pay at Doorstep</p>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
-          </div>
+          )}
+        </div>
+      )}
+    </div>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {/* Description */}
           <div className="space-y-2 pt-2">
@@ -502,9 +2506,216 @@ const ProductDetailPage = () => {
             <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
-      </div>
+      )}
+    </div>
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+        {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
       {/* Customer Reviews & Ratings Section */}
       <section className="bg-white dark:bg-gray-800/80 rounded-3xl p-6 sm:p-8 border border-gray-100 dark:border-gray-700 space-y-6">
@@ -514,8 +2725,146 @@ const ProductDetailPage = () => {
               Customer Ratings & Reviews
             </h2>
             <p className="text-xs text-gray-500">Real feedback from verified purchasers</p>
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
+      )}
+    </div>
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
         {/* Review Form for Logged in Customers */}
         <div className="p-4 bg-gray-50 dark:bg-gray-900/60 rounded-2xl border border-gray-200/60 dark:border-gray-800 space-y-3">
@@ -526,7 +2875,76 @@ const ProductDetailPage = () => {
             <span className="text-[10px] text-gray-500 bg-gray-200/70 dark:bg-gray-800 px-2 py-0.5 rounded-full">
               Verified Purchasers Only
             </span>
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
           {!user ? (
             <div className="p-3 bg-white dark:bg-gray-800 rounded-xl text-xs text-gray-600 dark:text-gray-300 flex items-center justify-between">
@@ -538,7 +2956,76 @@ const ProductDetailPage = () => {
               >
                 Sign In
               </button>
+              {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
             </div>
+          )}
+        </div>
+      )}
+    </div>
           ) : (
             <>
               {reviewMessage && (
@@ -571,8 +3058,146 @@ const ProductDetailPage = () => {
                         />
                       </button>
                     ))}
-                  </div>
-                </div>
+                    {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+                  {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
 
                 <textarea
                   rows="2"
@@ -593,7 +3218,76 @@ const ProductDetailPage = () => {
               </form>
             </>
           )}
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
+      )}
+    </div>
 
         {/* Existing Reviews List */}
         <div className="space-y-4">
@@ -604,22 +3298,367 @@ const ProductDetailPage = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-gray-900 dark:text-white">{rev.userName}</span>
                     <span className="text-[10px] text-emerald-600 font-medium">✓ Verified Buyer</span>
-                  </div>
+                    {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
                   <div className="flex items-center gap-0.5 text-amber-400">
                     {[...Array(rev.rating || 5)].map((_, i) => (
                       <Star key={i} className="w-3 h-3 fill-amber-400" />
                     ))}
-                  </div>
-                </div>
+                    {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+                  {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
                 <p className="text-xs text-gray-600 dark:text-gray-300">{rev.comment}</p>
-              </div>
+                {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
             ))
           ) : (
             <p className="text-xs text-gray-400 text-center py-4">
               Be the first to leave a review for this product!
             </p>
           )}
+          {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
         </div>
+      )}
+    </div>
       </section>
 
       {/* Related Products Carousel */}
@@ -632,8 +3671,146 @@ const ProductDetailPage = () => {
             {related.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
-          </div>
+            {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
         </section>
+      )}
+      {/* Fullscreen Image Lightbox Modal */}
+      {lightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null || images.length <= 1) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 50) {
+              setActiveImageIndex((prev) => (prev + 1) % images.length);
+            } else if (diff < -50) {
+              setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+            }
+            setTouchStartX(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            aria-label="Close image preview"
+          >
+            <X className="w-6 h-6" />
+          </button>
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev - 1 + images.length) % images.length);
+              }}
+              className="absolute left-3 sm:left-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+          )}
+
+          <img
+            src={images[activeImageIndex] || images[0]}
+            alt={product.name}
+            crossOrigin="anonymous"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+          />
+
+          {images.length > 1 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveImageIndex((prev) => (prev + 1) % images.length);
+              }}
+              className="absolute right-3 sm:right-6 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          )}
+
+          {images.length > 1 && (
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-mono font-bold">
+              {activeImageIndex + 1} / {images.length}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
