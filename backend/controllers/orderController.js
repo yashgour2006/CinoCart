@@ -102,7 +102,8 @@ export const createOrder = async (req, res) => {
       }
 
 const shippingPrice = 0;
-      const codFee = paymentMethod === 'COD' ? await getCodChargeValue() : 0;
+      const totalQty = validatedOrderItems.reduce((sum, i) => sum + Number(i.qty || 1), 0);
+      const codFee = paymentMethod === 'COD' ? (await getCodChargeValue()) * totalQty : 0;
       let preCoinTotal = Math.max(0, itemsPrice + shippingPrice + codFee - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
       // CC Coins logic: 10 CC points per 100 spent
@@ -198,7 +199,8 @@ const shippingPrice = 0;
     }
 
     const shippingPrice = 0;
-    const codFee = paymentMethod === 'COD' ? await getCodChargeValue() : 0;
+    const totalQty = validatedOrderItems.reduce((sum, i) => sum + Number(i.qty || 1), 0);
+    const codFee = paymentMethod === 'COD' ? (await getCodChargeValue()) * totalQty : 0;
     let preCoinTotal = Math.max(0, itemsPrice + shippingPrice + codFee - (calculateCouponDiscount(couponCode, itemsPrice).discount || 0));
 
     // CC Coin redemption & earning

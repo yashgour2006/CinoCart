@@ -138,7 +138,8 @@ const CheckoutPage = () => {
     }).catch(() => {});
   }, []);
 
-  const activeCodFee = paymentMethod === 'COD' ? codCharge : 0;
+  const totalItemCount = cartItems.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+  const activeCodFee = paymentMethod === 'COD' ? codCharge * totalItemCount : 0;
   const couponDiscount = appliedCoupon ? appliedCoupon.discount : 0;
   const afterCouponTotal = Math.max(0, totalAmount + activeCodFee - couponDiscount);
   const coinsDiscount = useCoins ? Math.min(userCoins, afterCouponTotal) : 0;
@@ -871,8 +872,8 @@ const CheckoutPage = () => {
               </div>
               {paymentMethod === 'COD' && codCharge > 0 && (
                 <div className="flex justify-between text-amber-600 dark:text-amber-400 font-semibold">
-                  <span>COD Handling Fee</span>
-                  <span>+{formatINR(codCharge)}</span>
+                  <span>COD Handling Fee ({totalItemCount} × ₹{codCharge})</span>
+                  <span>+{formatINR(activeCodFee)}</span>
                 </div>
               )}
               {appliedCoupon && couponDiscount > 0 && (
