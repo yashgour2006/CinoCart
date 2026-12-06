@@ -178,7 +178,10 @@ const OrderTrackingPage = () => {
   const activeSteps = isReturnFlow ? returnSteps : statusSteps;
   const currentStepIndex = activeSteps.indexOf(order.orderStatus);
   const canCancel = order.orderStatus === 'Pending' || order.orderStatus === 'Confirmed';
-  const canReturn = order.orderStatus === 'Delivered';
+  const deliveredAt = order.deliveredAt || order.updatedAt || order.createdAt;
+  const daysSinceDelivery = deliveredAt ? (Date.now() - new Date(deliveredAt).getTime()) / (1000 * 60 * 60 * 24) : 0;
+  const isReturnWindowOpen = daysSinceDelivery <= 7;
+  const canReturn = order.orderStatus === 'Delivered' && isReturnWindowOpen;
   const isDelivered = order.orderStatus === 'Delivered';
 
   return (
@@ -409,6 +412,11 @@ const OrderTrackingPage = () => {
               </button>
             )}
 
+            {isDelivered && !isReturnWindowOpen && (
+              <span className="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-xl text-xs font-semibold">
+                7-Day Return Window Closed
+              </span>
+            )}
             {canReturn && (
               <Link
                 to={`/product/${order.orderItems?.[0]?.product?._id || order.orderItems?.[0]?.product}`}
@@ -416,6 +424,11 @@ const OrderTrackingPage = () => {
               >
                 ⭐ Rate & Review Product
               </Link>
+            )}
+            {isDelivered && !isReturnWindowOpen && (
+              <span className="inline-flex items-center px-3 py-2 bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 rounded-xl text-xs font-semibold">
+                7-Day Return Window Closed
+              </span>
             )}
             {canReturn && (
               <button

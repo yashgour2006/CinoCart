@@ -483,6 +483,12 @@ export const requestReturn = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Return can only be requested for delivered orders' });
     }
 
+    const deliveredDate = order.deliveredAt || order.updatedAt || order.createdAt;
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    if (deliveredDate && Date.now() - new Date(deliveredDate).getTime() > sevenDaysMs) {
+      return res.status(400).json({ success: false, message: 'The 7-day return window for this order has closed.' });
+    }
+
     order.orderStatus = 'Return Requested';
     order.returnReason = req.body.reason || 'Return requested by customer';
     order.statusTimeline.push({
