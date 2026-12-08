@@ -23,6 +23,7 @@ import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
 import api from '../services/api';
+import ProductCard from '../components/ProductCard';
 import { formatINR, getEstimatedDeliveryDate, isValidPIN } from '../utils/formatters';
 
 const ProductDetailPage = () => {
@@ -58,6 +59,7 @@ const ProductDetailPage = () => {
   const [copiedShare, setCopiedShare] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
+  const [relatedProducts, setRelatedProducts] = useState([]);
 
   const handleShareProduct = async () => {
     const shareUrl = window.location.href;
@@ -95,6 +97,16 @@ const ProductDetailPage = () => {
             const filtered = existing.filter((p) => p._id !== prod._id);
             localStorage.setItem(key, JSON.stringify([prod, ...filtered].slice(0, 8)));
           } catch (e) { /* ignore storage errors */ }
+          if (prod.category) {
+            api.get(`/products?category=${encodeURIComponent(prod.category)}&limit=5`)
+              .then((relRes) => {
+                if (relRes.data?.success) {
+                  const list = (relRes.data.data.products || []).filter((p) => p._id !== prod._id).slice(0, 4);
+                  setRelatedProducts(list);
+                }
+              })
+              .catch(() => {});
+          }
 
           // Fetch related products
           if (prod._id) {
@@ -125,7 +137,21 @@ const ProductDetailPage = () => {
             <div className="h-8 bg-gray-200 dark:bg-gray-800 rounded w-3/4" />
             <div className="h-6 bg-gray-200 dark:bg-gray-800 rounded w-1/3" />
             <div className="h-24 bg-gray-200 dark:bg-gray-800 rounded-xl" />
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -202,7 +228,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -279,7 +319,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-        {/* Fullscreen Image Lightbox Modal */}
+        {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -367,7 +421,21 @@ const ProductDetailPage = () => {
         <Link to="/products" className="inline-block px-5 py-2 bg-cyan-600 text-white rounded-xl text-xs font-semibold">
           Browse Catalog
         </Link>
-        {/* Fullscreen Image Lightbox Modal */}
+        {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -544,7 +612,21 @@ const ProductDetailPage = () => {
                 className={`w-5 h-5 ${isWishlisted ? 'fill-cyan-600 text-cyan-600' : ''}`}
               />
             </button>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -637,7 +719,21 @@ const ProductDetailPage = () => {
                   <img src={img} alt="" crossOrigin="anonymous" className="w-full h-full object-cover" />
                 </button>
               ))}
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -715,7 +811,21 @@ const ProductDetailPage = () => {
       )}
     </div>
           )}
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -809,7 +919,21 @@ const ProductDetailPage = () => {
                 {copiedShare ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Share2 className="w-3.5 h-3.5 text-cyan-600" />}
                 <span>{copiedShare ? 'Link Copied!' : 'Share'}</span>
               </button>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -897,7 +1021,21 @@ const ProductDetailPage = () => {
                   <div className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-bold">
                     <span>{Number(product.rating || 0).toFixed(1)}</span>
                     <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600 dark:fill-emerald-400 dark:text-emerald-400" />
-                    {/* Fullscreen Image Lightbox Modal */}
+                    {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -984,7 +1122,21 @@ const ProductDetailPage = () => {
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> 100% In Stock
               </span>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1061,7 +1213,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1155,7 +1321,21 @@ const ProductDetailPage = () => {
                   </span>
                 </>
               )}
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1242,7 +1422,21 @@ const ProductDetailPage = () => {
               <span>
                 Earn <strong>+{Math.floor(product.sellingPrice / 100) * 5} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
               </span>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1338,7 +1532,21 @@ const ProductDetailPage = () => {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1416,7 +1624,21 @@ const ProductDetailPage = () => {
       )}
     </div>
             )}
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1511,7 +1733,21 @@ const ProductDetailPage = () => {
                     {sz}
                   </button>
                 ))}
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1588,7 +1824,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1684,7 +1934,21 @@ const ProductDetailPage = () => {
                     {col}
                   </button>
                 ))}
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1761,7 +2025,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1860,7 +2138,21 @@ const ProductDetailPage = () => {
                 >
                   +
                 </button>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -1937,7 +2229,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2031,7 +2337,21 @@ const ProductDetailPage = () => {
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Buy Now</span>
               </button>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2116,7 +2436,21 @@ const ProductDetailPage = () => {
                 <Link to="/cart" className="underline font-bold">
                   View Cart &rarr;
                 </Link>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2194,7 +2528,21 @@ const ProductDetailPage = () => {
       )}
     </div>
             )}
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2309,7 +2657,21 @@ const ProductDetailPage = () => {
                 <Truck className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Free Shipping</p>
                 <p className="text-[9px] text-gray-400">Over ₹499</p>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2390,7 +2752,21 @@ const ProductDetailPage = () => {
                 <RotateCcw className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">7-Day Returns</p>
                 <p className="text-[9px] text-gray-400">Easy Exchange</p>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2471,7 +2847,21 @@ const ProductDetailPage = () => {
                 <ShieldCheck className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">COD Available</p>
                 <p className="text-[9px] text-gray-400">Pay at Doorstep</p>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2548,7 +2938,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2625,7 +3029,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2711,7 +3129,21 @@ const ProductDetailPage = () => {
             <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">
               {product.description}
             </p>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2788,7 +3220,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2865,7 +3311,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-        {/* Fullscreen Image Lightbox Modal */}
+        {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -2951,7 +3411,21 @@ const ProductDetailPage = () => {
               Customer Ratings & Reviews
             </h2>
             <p className="text-xs text-gray-500">Real feedback from verified purchasers</p>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3028,7 +3502,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3115,7 +3603,21 @@ const ProductDetailPage = () => {
             <span className="text-[10px] text-gray-500 bg-gray-200/70 dark:bg-gray-800 px-2 py-0.5 rounded-full">
               Verified Purchasers Only
             </span>
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3203,7 +3705,21 @@ const ProductDetailPage = () => {
               >
                 Sign In
               </button>
-              {/* Fullscreen Image Lightbox Modal */}
+              {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3312,7 +3828,21 @@ const ProductDetailPage = () => {
                         />
                       </button>
                     ))}
-                    {/* Fullscreen Image Lightbox Modal */}
+                    {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3389,7 +3919,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-                  {/* Fullscreen Image Lightbox Modal */}
+                  {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3486,7 +4030,21 @@ const ProductDetailPage = () => {
               </form>
             </>
           )}
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3573,7 +4131,21 @@ const ProductDetailPage = () => {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-gray-900 dark:text-white">{rev.userName}</span>
                     <span className="text-[10px] text-emerald-600 font-medium">✓ Verified Buyer</span>
-                    {/* Fullscreen Image Lightbox Modal */}
+                    {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3654,7 +4226,21 @@ const ProductDetailPage = () => {
                     {[...Array(rev.rating || 5)].map((_, i) => (
                       <Star key={i} className="w-3 h-3 fill-amber-400" />
                     ))}
-                    {/* Fullscreen Image Lightbox Modal */}
+                    {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3731,7 +4317,21 @@ const ProductDetailPage = () => {
         </div>
       )}
     </div>
-                  {/* Fullscreen Image Lightbox Modal */}
+                  {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3809,7 +4409,21 @@ const ProductDetailPage = () => {
       )}
     </div>
                 <p className="text-xs text-gray-600 dark:text-gray-300">{rev.comment}</p>
-                {/* Fullscreen Image Lightbox Modal */}
+                {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3892,7 +4506,21 @@ const ProductDetailPage = () => {
               Be the first to leave a review for this product!
             </p>
           )}
-          {/* Fullscreen Image Lightbox Modal */}
+          {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -3981,7 +4609,21 @@ const ProductDetailPage = () => {
             {related.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
-            {/* Fullscreen Image Lightbox Modal */}
+            {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 select-none"
@@ -4060,6 +4702,20 @@ const ProductDetailPage = () => {
     </div>
         </section>
       )}
+      {/* Similar / Related Products */}
+      {relatedProducts.length > 0 && (
+        <section className="pt-8 border-t border-gray-100 dark:border-gray-800">
+          <h2 className="text-lg sm:text-xl font-bold font-heading text-gray-900 dark:text-white mb-5">
+            Similar Products in {product.category}
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            {relatedProducts.map((rel) => (
+              <ProductCard key={rel._id} product={rel} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
         <div

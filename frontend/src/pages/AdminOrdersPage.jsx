@@ -61,6 +61,30 @@ const AdminOrdersPage = () => {
   const [savingCod, setSavingCod] = useState(false);
   const [codSavedMsg, setCodSavedMsg] = useState('');
 
+  const handleExportCsv = () => {
+    if (!orders || orders.length === 0) return;
+    const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Payment Method', 'Status', 'Total Price', 'Supplier Cost', 'Net Profit'];
+    const rows = orders.map((o) => [
+      o.orderId || o._id,
+      new Date(o.createdAt).toLocaleDateString('en-IN'),
+      `"${(o.shippingAddress?.name || '').replace(/"/g, '""')}"`,
+      o.shippingAddress?.phone || '',
+      o.paymentMethod || 'COD',
+      o.orderStatus || '',
+      o.totalPrice || 0,
+      o.totalSupplierCost || 0,
+      o.estimatedProfit || 0
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cinocart-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     api.get('/orders/cod-charge').then((res) => {
       if (res.data?.success) setCodChargeInput(res.data.data.codCharge ?? 0);
@@ -101,6 +125,30 @@ const AdminOrdersPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleExportCsv = () => {
+    if (!orders || orders.length === 0) return;
+    const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Payment Method', 'Status', 'Total Price', 'Supplier Cost', 'Net Profit'];
+    const rows = orders.map((o) => [
+      o.orderId || o._id,
+      new Date(o.createdAt).toLocaleDateString('en-IN'),
+      `"${(o.shippingAddress?.name || '').replace(/"/g, '""')}"`,
+      o.shippingAddress?.phone || '',
+      o.paymentMethod || 'COD',
+      o.orderStatus || '',
+      o.totalPrice || 0,
+      o.totalSupplierCost || 0,
+      o.estimatedProfit || 0
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cinocart-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {
@@ -187,6 +235,13 @@ const AdminOrdersPage = () => {
             </button>
             {codSavedMsg && <span className="text-[11px] font-bold text-emerald-600">{codSavedMsg}</span>}
           </form>
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="mt-3 ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
+          >
+            📊 Export Orders CSV
+          </button>
         </div>
 
         {/* Filter Status Tabs */}
