@@ -168,7 +168,7 @@ const Navbar = () => {
             >
               {darkMode ? (
                 /* Neutron Star (Bright Mode) */
-                <svg className="w-8 h-8 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <svg className="w-9 h-9 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="12" cy="12" r="3.5" fill="currentColor" />
                   <path d="M12 2v5M12 17v5" strokeLinecap="round" />
                   <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-30 12 12)" strokeDasharray="2 2" />
@@ -176,7 +176,7 @@ const Navbar = () => {
                 </svg>
               ) : (
                 /* Black Hole (Dark Mode) */
-                <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none">
+                <svg className="w-9 h-9" viewBox="0 0 24 24" fill="none">
                   {/* Outer glowing accretion disk (back) */}
                   <ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-20 12 12)" stroke="#f59e0b" strokeWidth="1.6" strokeOpacity="0.85" />
                   {/* Photon ring */}
