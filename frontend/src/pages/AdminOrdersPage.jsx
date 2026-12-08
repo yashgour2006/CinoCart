@@ -127,30 +127,6 @@ const AdminOrdersPage = () => {
     }
   };
 
-  const handleExportCsv = () => {
-    if (!orders || orders.length === 0) return;
-    const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Payment Method', 'Status', 'Total Price', 'Supplier Cost', 'Net Profit'];
-    const rows = orders.map((o) => [
-      o.orderId || o._id,
-      new Date(o.createdAt).toLocaleDateString('en-IN'),
-      `"${(o.shippingAddress?.name || '').replace(/"/g, '""')}"`,
-      o.shippingAddress?.phone || '',
-      o.paymentMethod || 'COD',
-      o.orderStatus || '',
-      o.totalPrice || 0,
-      o.totalSupplierCost || 0,
-      o.estimatedProfit || 0
-    ]);
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `cinocart-orders-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   useEffect(() => {
     fetchOrders();
   }, [currentStatus, search, page]);
