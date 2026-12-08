@@ -144,7 +144,7 @@ const CheckoutPage = () => {
   const afterCouponTotal = Math.max(0, totalAmount + activeCodFee - couponDiscount);
   const coinsDiscount = useCoins ? Math.min(userCoins, afterCouponTotal) : 0;
   const finalPayable = Math.max(0, afterCouponTotal - coinsDiscount);
-  const coinsToEarn = Math.floor(finalPayable / 100) * 10;
+  const coinsToEarn = Math.floor(finalPayable / 100) * 5;
 
 
   const handleApplyCoupon = async (e) => {

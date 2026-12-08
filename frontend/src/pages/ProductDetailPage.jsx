@@ -1240,7 +1240,7 @@ const ProductDetailPage = () => {
             <div className="mt-2.5 p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300 font-medium">
               <span className="text-base">🪙</span>
               <span>
-                Earn <strong>+{Math.floor(product.sellingPrice / 100) * 10} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
+                Earn <strong>+{Math.floor(product.sellingPrice / 100) * 5} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
               </span>
               {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
