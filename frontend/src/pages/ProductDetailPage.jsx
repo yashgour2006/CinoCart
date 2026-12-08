@@ -166,12 +166,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -236,12 +243,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -306,12 +320,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -387,12 +408,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -557,12 +585,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -643,12 +678,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -714,12 +756,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -801,12 +850,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -882,12 +938,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -962,12 +1025,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1032,12 +1102,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1119,12 +1196,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1199,12 +1283,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1288,12 +1379,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1359,12 +1457,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1447,12 +1552,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1517,12 +1629,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1606,12 +1725,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1676,12 +1802,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1768,12 +1901,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1838,12 +1978,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -1925,12 +2072,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2003,12 +2157,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2074,12 +2235,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2182,12 +2350,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2256,12 +2431,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2330,12 +2512,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2400,12 +2589,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2470,12 +2666,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2549,12 +2752,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2619,12 +2829,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2689,12 +2906,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2768,12 +2992,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2838,12 +3069,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2918,12 +3156,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -2999,12 +3244,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3101,12 +3353,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3171,12 +3430,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3261,12 +3527,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3341,12 +3614,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3415,12 +3695,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3485,12 +3772,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3556,12 +3850,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3632,12 +3933,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3714,12 +4022,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
@@ -3786,12 +4101,19 @@ const ProductDetailPage = () => {
           )}
 
           <img
+            key={activeImageIndex}
             src={images[activeImageIndex] || images[0]}
             alt={product.name}
             crossOrigin="anonymous"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
+            className="max-h-[85vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl transform-gpu transition-opacity duration-150"
           />
+          {/* Preload adjacent images so sliding has zero black flash */}
+          <div className="hidden">
+            {images.map((src, i) => (
+              <img key={i} src={src} alt="" crossOrigin="anonymous" />
+            ))}
+          </div>
 
           {images.length > 1 && (
             <button
