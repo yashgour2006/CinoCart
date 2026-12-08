@@ -2029,7 +2029,7 @@ const ProductDetailPage = () => {
                 className="py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-600/30"
               >
                 <Zap className="w-4 h-4 fill-white" />
-                <span>Buy Now (COD)</span>
+                <span>Buy Now</span>
               </button>
               {/* Fullscreen Image Lightbox Modal */}
       {lightboxOpen && (
