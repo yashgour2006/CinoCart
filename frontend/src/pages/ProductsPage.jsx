@@ -14,7 +14,17 @@ const ProductsPage = () => {
       try {
         const res = await api.get('/categories');
         if (res.data?.success && res.data.data?.length > 0) {
-          setCategoriesList(['All Categories', ...res.data.data.map(c => c.name)]);
+          const baseCats = res.data.data.map(c => c.name).filter(n => n !== 'Books & Stationery');
+          const bookCats = [
+            'Books - Fiction',
+            'Books - Science',
+            'Books - Philosophy',
+            'Books - Self-Help & Business',
+            'Books - Academic & Exam Prep',
+            'Books - Biography & History',
+            'Stationery'
+          ];
+          setCategoriesList(['All Categories', ...new Set([...baseCats, ...bookCats])]);
         }
       } catch (err) {
         console.error('Error fetching categories in products page:', err);

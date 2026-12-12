@@ -338,7 +338,13 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   <option value="Home & Kitchen">Home & Kitchen</option>
                   <option value="Jewellery & Accessories">Jewellery & Accessories</option>
                   <option value="Beauty & Personal Care">Beauty & Personal Care</option>
-                  <option value="Books & Stationery">Books & Stationery</option>
+                  <option value="Books - Fiction">Books - Fiction</option>
+                  <option value="Books - Science">Books - Science</option>
+                  <option value="Books - Philosophy">Books - Philosophy</option>
+                  <option value="Books - Self-Help & Business">Books - Self-Help & Business</option>
+                  <option value="Books - Academic & Exam Prep">Books - Academic & Exam Prep</option>
+                  <option value="Books - Biography & History">Books - Biography & History</option>
+                  <option value="Stationery">Stationery</option>
                   <option value="Sports & Fitness">Sports & Fitness</option>
                   <option value="Bags & Luggage">Bags & Luggage</option>
                   <option value="Toys & Games">Toys & Games</option>
