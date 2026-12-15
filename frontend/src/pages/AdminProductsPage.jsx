@@ -118,7 +118,7 @@ const AdminProductsPage = () => {
       const formData = {
         ...editForm,
         images: (editForm.imageUrls || '').split('\n').map(u => u.trim()).filter(Boolean),
-        variants: (editForm.variants || []).filter(v => v.label && v.price).map(v => ({ label: v.label.trim(), price: Number(v.price), mrp: Number(v.mrp || 0) })),
+        variants: (editForm.variants || []).filter(v => v.label && v.price).map(v => ({ label: v.label.trim(), price: Number(v.price), mrp: Number(v.mrp || 0), image: (v.image || '').trim() })),
         sizes: editForm.sizes.split(',').map(s => s.trim()).filter(Boolean),
         colors: editForm.colors.split(',').map(c => c.trim()).filter(Boolean),
         sellingPrice: Number(editForm.sellingPrice),
@@ -607,6 +607,17 @@ const AdminProductsPage = () => {
                     >
                       ✕
                     </button>
+                    <input
+                      type="url"
+                      placeholder="Variant Image URL (optional)"
+                      value={v.image || ''}
+                      onChange={(e) => {
+                        const next = [...editForm.variants];
+                        next[idx].image = e.target.value;
+                        setEditForm({ ...editForm, variants: next });
+                      }}
+                      className="col-span-12 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
                   </div>
                 ))}
               </div>

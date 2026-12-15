@@ -506,6 +506,17 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                     >
                       ✕
                     </button>
+                    <input
+                      type="url"
+                      placeholder="Variant Image URL (optional)"
+                      value={v.image || ''}
+                      onChange={(e) => {
+                        const next = [...formData.variants];
+                        next[idx].image = e.target.value;
+                        setFormData({ ...formData, variants: next });
+                      }}
+                      className="col-span-12 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
                   </div>
                 ))}
               </div>

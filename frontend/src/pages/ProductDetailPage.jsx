@@ -523,8 +523,11 @@ const ProductDetailPage = () => {
   const displayPrice = activeVariant ? activeVariant.price : (product?.sellingPrice || 0);
   const displayMrp = (activeVariant && activeVariant.mrp > 0) ? activeVariant.mrp : (product?.mrp || 0);
 
+  const displayImg = activeVariant?.image || images[activeImageIndex] || images[0];
+
   const handleAddToCart = () => {
-    addToCart({ ...product, sellingPrice: displayPrice, mrp: displayMrp }, qty, selectedSize, selectedColor);
+    const cartProd = { ...product, sellingPrice: displayPrice, mrp: displayMrp, images: activeVariant?.image ? [activeVariant.image, ...(product.images || [])] : product.images };
+    addToCart(cartProd, qty, selectedSize, selectedColor);
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
@@ -598,7 +601,7 @@ const ProductDetailPage = () => {
         <div className="space-y-4">
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-md">
             <img
-              src={images[activeImageIndex] || images[0]}
+              src={activeVariant?.image || images[activeImageIndex] || images[0]}
               alt={product.name}
               crossOrigin="anonymous"
               onClick={() => setLightboxOpen(true)}

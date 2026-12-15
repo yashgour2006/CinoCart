@@ -94,7 +94,8 @@ const productSchema = new mongoose.Schema(
       {
         label: { type: String, required: true },
         price: { type: Number, required: true },
-        mrp: { type: Number, default: 0 }
+        mrp: { type: Number, default: 0 },
+        image: { type: String, default: '' }
       }
     ],
     colors: {
