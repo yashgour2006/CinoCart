@@ -16,6 +16,7 @@ import { formatINR } from '../utils/formatters';
 
 const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
   const [activeTab, setActiveTab] = useState('manual'); // 'manual', 'csv', 'assistant'
+  const [hasVariants, setHasVariants] = useState(false);
 
   // Method 1: Manual Form State
   const [formData, setFormData] = useState({
@@ -100,14 +101,33 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
     setSubmitting(true);
     setStatusMessage(null);
 
-    const imagesArray = formData.imageUrls
-      .split('\n')
-      .map((url) => url.trim())
-      .filter(Boolean);
+    const validVariants = hasVariants
+      ? (formData.variants || []).filter((v) => v.label && v.price).map((v) => ({
+          label: v.label.trim(),
+          price: Number(v.price),
+          mrp: Number(v.mrp || 0),
+          image: (v.image || '').trim()
+        }))
+      : [];
+
+    if (hasVariants && validVariants.length === 0) {
+      setStatusMessage({ type: 'error', text: 'Please add at least one variant with a label and price.' });
+      setSubmitting(false);
+      return;
+    }
+
+    const imagesArray = hasVariants
+      ? validVariants.map((v) => v.image).filter(Boolean)
+      : formData.imageUrls.split('\n').map((url) => url.trim()).filter(Boolean);
 
     if (imagesArray.length === 0) {
       imagesArray.push('https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80');
     }
+
+    const finalSellingPrice = hasVariants ? validVariants[0].price : Number(formData.sellingPrice);
+    const finalMrp = hasVariants
+      ? (validVariants[0].mrp || Math.round(validVariants[0].price * 1.5))
+      : (Number(formData.mrp) || Math.round(Number(formData.sellingPrice) * 1.5));
 
     try {
       const payload = {
@@ -116,8 +136,9 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
         category: formData.category,
         images: imagesArray,
         supplierPrice: Number(formData.supplierPrice) || 0,
-        sellingPrice: Number(formData.sellingPrice),
-        mrp: Number(formData.mrp) || Math.round(Number(formData.sellingPrice) * 1.5),
+        sellingPrice: finalSellingPrice,
+        mrp: finalMrp,
+        variants: validVariants,
         shippingCharge: Number(formData.shippingCharge) || 0,
         meeshoUrl: formData.sourceUrl, // internal property mapped safely
         sku: formData.sku,
@@ -449,8 +470,10 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
                 />
               </div>
+              )}
 
-              {/* Separate Variants Section (Pack / Size Pricing) */}
+              {/* Separate Variants Section (Shown when Variant Product is selected) */}
+              {hasVariants && (
               <div className="sm:col-span-2 p-3 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-2xl border border-cyan-100 dark:border-cyan-900/40 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-gray-800 dark:text-gray-200">
@@ -546,6 +569,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   </div>
                 ))}
               </div>
+              )}
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
