@@ -607,17 +607,43 @@ const AdminProductsPage = () => {
                     >
                       ✕
                     </button>
-                    <input
-                      type="url"
-                      placeholder="Variant Image URL (optional)"
-                      value={v.image || ''}
-                      onChange={(e) => {
-                        const next = [...editForm.variants];
-                        next[idx].image = e.target.value;
-                        setEditForm({ ...editForm, variants: next });
-                      }}
-                      className="col-span-12 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
-                    />
+                    <div className="col-span-12 flex items-center gap-2">
+                      <input
+                        type="url"
+                        placeholder="Variant Image URL (optional)"
+                        value={v.image || ''}
+                        onChange={(e) => {
+                          const next = [...editForm.variants];
+                          next[idx].image = e.target.value;
+                          setEditForm({ ...editForm, variants: next });
+                        }}
+                        className="flex-1 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                      />
+                      <label className="cursor-pointer px-2.5 py-1.5 bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 rounded-lg text-[11px] font-bold whitespace-nowrap">
+                        📁 Upload
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            try {
+                              const fd = new FormData();
+                              fd.append('image', file);
+                              const res = await api.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+                              if (res.data?.success && res.data.url) {
+                                const next = [...editForm.variants];
+                                next[idx].image = res.data.url;
+                                setEditForm({ ...editForm, variants: next });
+                              }
+                            } catch (err) {
+                              alert(err.response?.data?.message || 'Error uploading variant image');
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
                 ))}
               </div>
