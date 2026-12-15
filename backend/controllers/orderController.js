@@ -176,7 +176,8 @@ const shippingPrice = 0;
       const dbProd = dbProducts.find(p => p._id.toString() === item.product?.toString())
         || mockProducts.find(p => p._id === item.product?.toString());
 
-      const itemPrice = dbProd ? (dbProd.sellingPrice || dbProd.price) : Number(item.price || 0);
+      const matchedVariant = dbProd?.variants?.find((v) => v.label === item.size);
+      const itemPrice = matchedVariant ? Number(matchedVariant.price) : (dbProd ? (dbProd.sellingPrice || dbProd.price) : Number(item.price || 0));
       const supplierPrice = dbProd ? (dbProd.supplierPrice || 0) : 0;
       itemsPrice += itemPrice * Number(item.qty || 1);
       totalSupplierCost += supplierPrice * Number(item.qty || 1);

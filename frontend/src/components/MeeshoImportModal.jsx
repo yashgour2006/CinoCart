@@ -30,6 +30,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
     sku: '',
     stock: 50,
     sizes: 'S, M, L, XL, XXL',
+    variants: [],
     colors: 'Standard',
     shippingCharge: 0,
     isTrending: false,

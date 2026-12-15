@@ -90,6 +90,13 @@ const productSchema = new mongoose.Schema(
       type: [String],
       default: ['Free Size']
     },
+    variants: [
+      {
+        label: { type: String, required: true },
+        price: { type: Number, required: true },
+        mrp: { type: Number, default: 0 }
+      }
+    ],
     colors: {
       type: [String],
       default: ['Standard']

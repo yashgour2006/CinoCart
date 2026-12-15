@@ -88,7 +88,7 @@ const ProductDetailPage = () => {
           const prod = res.data.data.product;
           setProduct(prod);
           setReviews(res.data.data.reviews || []);
-          setSelectedSize(prod.sizes?.[0] || 'Free Size');
+          setSelectedSize(prod.variants?.length > 0 ? prod.variants[0].label : (prod.sizes?.[0] || 'Free Size'));
           setSelectedColor(prod.colors?.[0] || 'Standard');
           try {
             const key = 'cinocart_recently_viewed';
@@ -517,14 +517,20 @@ const ProductDetailPage = () => {
   const isWishlisted = isInWishlist(product._id);
   const images = product.images && product.images.length > 0 ? product.images : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'];
 
+  const activeVariant = product?.variants?.length > 0
+    ? (product.variants.find((v) => v.label === selectedSize) || product.variants[0])
+    : null;
+  const displayPrice = activeVariant ? activeVariant.price : (product?.sellingPrice || 0);
+  const displayMrp = (activeVariant && activeVariant.mrp > 0) ? activeVariant.mrp : (product?.mrp || 0);
+
   const handleAddToCart = () => {
-    addToCart(product, qty, selectedSize, selectedColor);
+    addToCart({ ...product, sellingPrice: displayPrice, mrp: displayMrp }, qty, selectedSize, selectedColor);
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, qty, selectedSize, selectedColor);
+    addToCart({ ...product, sellingPrice: displayPrice, mrp: displayMrp }, qty, selectedSize, selectedColor);
     navigate('/checkout');
   };
 
@@ -1308,7 +1314,7 @@ const ProductDetailPage = () => {
           <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-700/60 space-y-1">
             <div className="flex items-baseline gap-3">
               <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
-                {formatINR(product.sellingPrice)}
+                {formatINR(displayPrice)}
               </span>
               {product.mrp && product.mrp > product.sellingPrice && (
                 <>

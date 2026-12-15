@@ -107,7 +107,8 @@ const AdminProductsPage = () => {
       isBestSeller: prod.isBestSeller,
       isNewArrival: prod.isNewArrival,
       shippingCharge: prod.shippingCharge || 0,
-      imageUrls: (prod.images || []).join('\n')
+      imageUrls: (prod.images || []).join('\n'),
+      variants: prod.variants || []
     });
   };
 
@@ -117,6 +118,7 @@ const AdminProductsPage = () => {
       const formData = {
         ...editForm,
         images: (editForm.imageUrls || '').split('\n').map(u => u.trim()).filter(Boolean),
+        variants: (editForm.variants || []).filter(v => v.label && v.price).map(v => ({ label: v.label.trim(), price: Number(v.price), mrp: Number(v.mrp || 0) })),
         sizes: editForm.sizes.split(',').map(s => s.trim()).filter(Boolean),
         colors: editForm.colors.split(',').map(c => c.trim()).filter(Boolean),
         sellingPrice: Number(editForm.sellingPrice),
@@ -547,6 +549,66 @@ const AdminProductsPage = () => {
                     ))}
                   </div>
                 )}
+              </div>
+
+              {/* Variants (Optional Pack / Size Pricing) */}
+              <div className="p-3 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-2xl border border-cyan-100 dark:border-cyan-900/40 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-gray-800 dark:text-gray-200">
+                    Pack / Size Variants with Different Prices (Optional)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setEditForm({ ...editForm, variants: [...(editForm.variants || []), { label: '', price: '', mrp: '' }] })}
+                    className="px-2.5 py-1 bg-cyan-600 text-white rounded-lg text-[11px] font-bold hover:bg-cyan-700"
+                  >
+                    + Add Variant
+                  </button>
+                </div>
+                {(editForm.variants || []).map((v, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="e.g. 20 Pieces XL"
+                      value={v.label}
+                      onChange={(e) => {
+                        const next = [...editForm.variants];
+                        next[idx].label = e.target.value;
+                        setEditForm({ ...editForm, variants: next });
+                      }}
+                      className="col-span-5 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Price ₹"
+                      value={v.price}
+                      onChange={(e) => {
+                        const next = [...editForm.variants];
+                        next[idx].price = e.target.value;
+                        setEditForm({ ...editForm, variants: next });
+                      }}
+                      className="col-span-3 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="MRP ₹"
+                      value={v.mrp}
+                      onChange={(e) => {
+                        const next = [...editForm.variants];
+                        next[idx].mrp = e.target.value;
+                        setEditForm({ ...editForm, variants: next });
+                      }}
+                      className="col-span-3 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setEditForm({ ...editForm, variants: editForm.variants.filter((_, i) => i !== idx) })}
+                      className="col-span-1 text-red-500 font-bold text-xs text-center"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
