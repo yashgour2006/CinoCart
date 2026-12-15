@@ -450,6 +450,66 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                 />
               </div>
 
+              {/* Separate Variants Section (Pack / Size Pricing) */}
+              <div className="sm:col-span-2 p-3 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-2xl border border-cyan-100 dark:border-cyan-900/40 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-gray-800 dark:text-gray-200">
+                    Pack / Size Variants with Different Prices (Optional)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, variants: [...(formData.variants || []), { label: '', price: '', mrp: '' }] })}
+                    className="px-2.5 py-1 bg-cyan-600 text-white rounded-lg text-[11px] font-bold hover:bg-cyan-700"
+                  >
+                    + Add Variant
+                  </button>
+                </div>
+                {(formData.variants || []).map((v, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="e.g. 20 Pieces XL"
+                      value={v.label}
+                      onChange={(e) => {
+                        const next = [...formData.variants];
+                        next[idx].label = e.target.value;
+                        setFormData({ ...formData, variants: next });
+                      }}
+                      className="col-span-5 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Price ₹"
+                      value={v.price}
+                      onChange={(e) => {
+                        const next = [...formData.variants];
+                        next[idx].price = e.target.value;
+                        setFormData({ ...formData, variants: next });
+                      }}
+                      className="col-span-3 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <input
+                      type="number"
+                      placeholder="MRP ₹"
+                      value={v.mrp}
+                      onChange={(e) => {
+                        const next = [...formData.variants];
+                        next[idx].mrp = e.target.value;
+                        setFormData({ ...formData, variants: next });
+                      }}
+                      className="col-span-3 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, variants: formData.variants.filter((_, i) => i !== idx) })}
+                      className="col-span-1 text-red-500 font-bold text-xs text-center"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">
                   Product Description *
