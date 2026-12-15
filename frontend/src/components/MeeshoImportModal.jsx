@@ -446,6 +446,38 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               </div>
 
               {/* Product Images (Upload file or paste image URLs) */}
+              {/* Product Mode Toggle: Normal vs Variant */}
+              <div className="sm:col-span-2 flex items-center gap-2 p-1.5 bg-gray-100 dark:bg-gray-800 rounded-2xl">
+                <button
+                  type="button"
+                  onClick={() => setHasVariants(false)}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                    !hasVariants
+                      ? 'bg-white dark:bg-gray-900 text-cyan-600 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                  }`}
+                >
+                  Normal Product (Single Price)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHasVariants(true);
+                    if (!formData.variants || formData.variants.length === 0) {
+                      setFormData({ ...formData, variants: [{ label: '', price: '', mrp: '', image: '' }] });
+                    }
+                  }}
+                  className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${
+                    hasVariants
+                      ? 'bg-white dark:bg-gray-900 text-cyan-600 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'
+                  }`}
+                >
+                  Variant Product (Multiple Packs / Prices)
+                </button>
+              </div>
+
+              {!hasVariants && (
               <div className="sm:col-span-2 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
