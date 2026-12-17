@@ -395,6 +395,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               </div>
 
               {/* Price & Margin Calculator Box */}
+              {!hasVariants && (
               <div className="sm:col-span-2 p-4 bg-cyan-50/50 dark:bg-cyan-950/20 rounded-2xl border border-cyan-100 dark:border-cyan-900/40 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-cyan-900 dark:text-cyan-200 flex items-center gap-1.5">
@@ -452,6 +453,8 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
               </div>
 
               {/* Product Images (Upload file or paste image URLs) */}
+              )}
+
               {/* Product Mode Toggle: Normal vs Variant */}
               <div className="sm:col-span-2 flex items-center gap-2 p-1.5 bg-gray-100 dark:bg-gray-800 rounded-2xl">
                 <button
