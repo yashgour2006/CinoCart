@@ -155,13 +155,19 @@ const ProductDetailPage = () => {
   }
 
   const isWishlisted = isInWishlist(product._id);
-  const images = product.images && product.images.length > 0 ? product.images : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80'];
-
   const activeVariant = product?.variants?.length > 0
     ? (product.variants.find((v) => v.label === selectedSize) || product.variants[0])
     : null;
   const displayPrice = activeVariant ? activeVariant.price : (product?.sellingPrice || 0);
   const displayMrp = (activeVariant && activeVariant.mrp > 0) ? activeVariant.mrp : (product?.mrp || 0);
+
+  const images = activeVariant?.images?.length > 0
+    ? activeVariant.images
+    : (activeVariant?.image
+      ? [activeVariant.image]
+      : (product.images && product.images.length > 0
+        ? product.images
+        : ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80']));
 
   const handleAddToCart = () => {
     const cartProd = { ...product, sellingPrice: displayPrice, mrp: displayMrp, images: activeVariant?.image ? [activeVariant.image, ...(product.images || [])] : product.images };
@@ -381,7 +387,7 @@ const ProductDetailPage = () => {
                 {product.sizes.map((sz) => (
                   <button
                     key={sz}
-                    onClick={() => setSelectedSize(sz)}
+                    onClick={() => { setSelectedSize(sz); setActiveImageIndex(0); }}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${selectedSize === sz
                         ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/20'
                         : 'bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-cyan-400'
