@@ -451,9 +451,9 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Product Images (Upload file or paste image URLs) */}
-              )}
 
               {/* Product Mode Toggle: Normal vs Variant */}
               <div className="sm:col-span-2 flex items-center gap-2 p-1.5 bg-gray-100 dark:bg-gray-800 rounded-2xl">
