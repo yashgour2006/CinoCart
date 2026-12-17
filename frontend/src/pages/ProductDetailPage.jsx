@@ -23,7 +23,6 @@ import { useWishlist } from '../context/WishlistContext';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
 import api from '../services/api';
-import ProductCard from '../components/ProductCard';
 import { formatINR, getEstimatedDeliveryDate, isValidPIN } from '../utils/formatters';
 
 const ProductDetailPage = () => {
