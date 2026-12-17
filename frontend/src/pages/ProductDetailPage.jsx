@@ -581,7 +581,7 @@ const ProductDetailPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8 sm:space-y-12 overflow-x-hidden">
 
       {/* Breadcrumb Navigation */}
       <nav className="flex items-center gap-1.5 text-xs text-gray-400">
@@ -2329,7 +2329,7 @@ const ProductDetailPage = () => {
       )}
     </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <button
                 onClick={handleAddToCart}
                 className="py-3 px-4 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-950/70 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
