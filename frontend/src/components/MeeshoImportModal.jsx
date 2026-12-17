@@ -102,12 +102,18 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
     setStatusMessage(null);
 
     const validVariants = hasVariants
-      ? (formData.variants || []).filter((v) => v.label && v.price).map((v) => ({
-          label: v.label.trim(),
-          price: Number(v.price),
-          mrp: Number(v.mrp || 0),
-          image: (v.image || '').trim()
-        }))
+      ? (formData.variants || []).filter((v) => v.label && v.price).map((v) => {
+          const imgs = Array.isArray(v.images) && v.images.length > 0
+            ? v.images
+            : (v.image ? v.image.split('\n').map(u => u.trim()).filter(Boolean) : []);
+          return {
+            label: v.label.trim(),
+            price: Number(v.price),
+            mrp: Number(v.mrp || 0),
+            image: imgs[0] || '',
+            images: imgs
+          };
+        })
       : [];
 
     if (hasVariants && validVariants.length === 0) {
@@ -561,38 +567,43 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                     >
                       ✕
                     </button>
-                    <div className="col-span-12 flex items-center gap-2">
-                      <input
-                        type="url"
-                        placeholder="Variant Image URL (optional)"
+                    <div className="col-span-12 flex items-start gap-2">
+                      <textarea
+                        rows={2}
+                        placeholder="Variant Image URLs (one per line, optional)"
                         value={v.image || ''}
                         onChange={(e) => {
                           const next = [...formData.variants];
                           next[idx].image = e.target.value;
+                          next[idx].images = e.target.value.split('\n').map(u => u.trim()).filter(Boolean);
                           setFormData({ ...formData, variants: next });
                         }}
-                        className="flex-1 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs"
+                        className="flex-1 px-2.5 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-xs font-mono"
                       />
                       <label className="cursor-pointer px-2.5 py-1.5 bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-300 rounded-lg text-[11px] font-bold whitespace-nowrap">
                         📁 Upload
                         <input
                           type="file"
+                          multiple
                           accept="image/*"
                           className="hidden"
                           onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
+                            const files = e.target.files;
+                            if (!files || files.length === 0) return;
                             try {
                               const fd = new FormData();
-                              fd.append('image', file);
-                              const res = await api.post('/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-                              if (res.data?.success && res.data.url) {
+                              for (let i = 0; i < files.length; i++) fd.append('images', files[i]);
+                              const res = await api.post('/upload/multiple', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+                              if (res.data?.success && res.data.urls?.length > 0) {
                                 const next = [...formData.variants];
-                                next[idx].image = res.data.url;
+                                const existing = (next[idx].image || '').trim();
+                                const combined = existing ? `${existing}\n${res.data.urls.join('\n')}` : res.data.urls.join('\n');
+                                next[idx].image = combined;
+                                next[idx].images = combined.split('\n').map(u => u.trim()).filter(Boolean);
                                 setFormData({ ...formData, variants: next });
                               }
                             } catch (err) {
-                              alert(err.response?.data?.message || 'Error uploading variant image');
+                              alert(err.response?.data?.message || 'Error uploading variant images');
                             }
                           }}
                         />

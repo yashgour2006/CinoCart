@@ -240,7 +240,7 @@ const ProductDetailPage = () => {
         <div className="space-y-4">
           <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-md">
             <img
-              src={activeVariant?.image || images[activeImageIndex] || images[0]}
+              src={images[activeImageIndex] || images[0]}
               alt={product.name}
               crossOrigin="anonymous"
               onClick={() => setLightboxOpen(true)}
