@@ -226,7 +226,7 @@ const ProductDetailPage = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8 sm:space-y-12 overflow-x-hidden">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-12 space-y-8 sm:space-y-12 overflow-x-hidden">
 
       {/* Breadcrumb Navigation */}
       <nav className="flex items-center gap-1.5 text-xs text-gray-400">
@@ -244,16 +244,16 @@ const ProductDetailPage = () => {
 
         {/* Left: Product Images Gallery */}
         <div className="space-y-4">
-          <div className="relative aspect-square rounded-3xl overflow-hidden bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-md">
+          <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-purple-50/70 via-white to-violet-50/70 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 border border-purple-100 dark:border-purple-900/40 shadow-lg shadow-purple-500/5">
             <img
               src={images[activeImageIndex] || images[0]}
               alt={product.name}
               crossOrigin="anonymous"
               onClick={() => setLightboxOpen(true)}
-              className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
+              className="w-full h-full object-contain p-3 transition-all duration-300 cursor-zoom-in"
             />
             {product.discountPercentage > 0 && (
-              <span className="absolute top-4 left-4 px-3 py-1 bg-cyan-600 text-white text-xs font-bold rounded-xl shadow-md">
+              <span className="absolute top-4 left-4 px-3 py-1 bg-gradient-to-r from-purple-600 to-violet-600 text-white text-xs font-bold rounded-xl shadow-md shadow-purple-600/25">
                 {product.discountPercentage}% OFF
               </span>
             )}
@@ -450,7 +450,7 @@ const ProductDetailPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <button
                 onClick={handleAddToCart}
-                className="py-3 px-4 bg-cyan-50 hover:bg-cyan-100 text-cyan-600 dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-950/70 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
+                className="py-3 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70 border border-purple-200/70 dark:border-purple-800/50 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Add to Cart</span>
@@ -458,7 +458,7 @@ const ProductDetailPage = () => {
 
               <button
                 onClick={handleBuyNow}
-                className="py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-600/30"
+                className="py-3 px-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-purple-600/30"
               >
                 <Zap className="w-4 h-4 fill-white" />
                 <span>Buy Now</span>
@@ -476,23 +476,28 @@ const ProductDetailPage = () => {
             )}
           </div>
 
-          {/* Trust Badges */}
-          <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="space-y-0.5">
-                <Truck className="w-4 h-4 text-gray-400 mx-auto" />
-                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Free Shipping</p>
-                <p className="text-[9px] text-gray-400">On all orders</p>
+          {/* Trust & Benefits Section */}
+          <div className="p-4 bg-gradient-to-r from-purple-50/70 via-white to-violet-50/70 dark:from-gray-800 dark:to-gray-800 rounded-2xl border border-purple-100 dark:border-purple-900/40 shadow-sm">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+              <div className="space-y-1">
+                <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
+                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Secure Payments</p>
+                <p className="text-[9px] text-gray-500">100% Protected</p>
               </div>
-              <div className="space-y-0.5">
-                <RotateCcw className="w-4 h-4 text-gray-400 mx-auto" />
-                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">7-Day Returns</p>
-                <p className="text-[9px] text-gray-400">Easy Exchange</p>
+              <div className="space-y-1">
+                <Truck className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
+                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Fast Delivery</p>
+                <p className="text-[9px] text-gray-500">Free on all orders</p>
               </div>
-              <div className="space-y-0.5">
-                <ShieldCheck className="w-4 h-4 text-gray-400 mx-auto" />
-                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">COD Available</p>
-                <p className="text-[9px] text-gray-400">Pay at Doorstep</p>
+              <div className="space-y-1">
+                <MessageCircle className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
+                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">24/7 Support</p>
+                <p className="text-[9px] text-gray-500">Always here to help</p>
+              </div>
+              <div className="space-y-1">
+                <RotateCcw className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
+                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Easy Returns</p>
+                <p className="text-[9px] text-gray-500">7-Day Window</p>
               </div>
             </div>
           </div>
@@ -727,6 +732,41 @@ const ProductDetailPage = () => {
           )}
         </div>
       )}
+
+      {/* Sticky Mobile Bottom Purchase Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t border-purple-100 dark:border-purple-900/40 px-3 py-2.5 shadow-[0_-8px_30px_rgba(124,58,237,0.08)]">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center border border-purple-200 dark:border-purple-800 rounded-xl bg-purple-50/50 dark:bg-gray-800">
+            <button
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              className="px-2.5 py-2 text-purple-700 dark:text-purple-300 font-bold text-sm"
+            >
+              -
+            </button>
+            <span className="px-2 text-xs font-bold text-gray-900 dark:text-white">{qty}</span>
+            <button
+              onClick={() => setQty((q) => Math.min(product.stock || 5, 5, q + 1))}
+              className="px-2.5 py-2 text-purple-700 dark:text-purple-300 font-bold text-sm"
+            >
+              +
+            </button>
+          </div>
+          <button
+            onClick={handleAddToCart}
+            className="flex-1 py-2.5 px-3 bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>Add to Cart</span>
+          </button>
+          <button
+            onClick={handleBuyNow}
+            className="flex-1 py-2.5 px-3 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/25"
+          >
+            <Zap className="w-3.5 h-3.5 fill-white" />
+            <span>Buy Now</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
