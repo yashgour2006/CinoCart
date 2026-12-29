@@ -31,7 +31,7 @@ export const isValidPIN = (pin) => {
 };
 
 // Calculate Estimated Delivery Date (typically 3-5 days in India)
-export const getEstimatedDeliveryDate = (daysToAdd = 4) => {
+export const getEstimatedDeliveryDate = (daysToAdd = 7) => {
   const date = new Date();
   date.setDate(date.getDate() + daysToAdd);
   return date.toLocaleDateString('en-IN', {

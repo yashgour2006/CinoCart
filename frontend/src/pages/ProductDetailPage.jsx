@@ -190,7 +190,7 @@ const ProductDetailPage = () => {
     }
     setPinStatus({
       valid: true,
-      deliveryDate: getEstimatedDeliveryDate(4),
+      deliveryDate: getEstimatedDeliveryDate(7),
       message: 'Available! Free delivery & Cash on Delivery eligible.'
     });
   };

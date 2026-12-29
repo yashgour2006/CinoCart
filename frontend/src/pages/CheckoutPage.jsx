@@ -905,7 +905,7 @@ const CheckoutPage = () => {
 
             <div className="p-3 bg-gray-50 dark:bg-gray-900/60 rounded-xl text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
               <p className="flex items-center gap-1 font-semibold text-gray-800 dark:text-gray-200">
-                <Truck className="w-3.5 h-3.5 text-cyan-500" /> Estimated Delivery: {getEstimatedDeliveryDate(4)}
+                <Truck className="w-3.5 h-3.5 text-cyan-500" /> Estimated Delivery: {getEstimatedDeliveryDate(7)}
               </p>
               <p>Safe contactless delivery to your verified address.</p>
             </div>

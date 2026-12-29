@@ -100,7 +100,7 @@ const OrderSuccessPage = () => {
                 <Truck className="w-3.5 h-3.5 text-cyan-500" /> Delivery Estimate:
               </p>
               <p className="text-emerald-600 dark:text-emerald-400 font-bold text-sm">
-                By {getEstimatedDeliveryDate(4)}
+                By {getEstimatedDeliveryDate(7)}
               </p>
               <p className="text-gray-400 text-[11px]">
                 Courier: Delhivery / Shadowfax Express
