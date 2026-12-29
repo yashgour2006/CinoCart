@@ -348,6 +348,9 @@ const ProductDetailPage = () => {
             <p className="text-[11px] text-gray-500 dark:text-gray-400">
               Inclusive of all taxes • Free delivery on every order
             </p>
+            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-1">
+              <Truck className="w-3.5 h-3.5" /> Estimated Delivery by {getEstimatedDeliveryDate(7)}
+            </p>
 
             {/* CC Coins Reward Callout */}
             <div className="mt-2.5 p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300 font-medium">
@@ -473,43 +476,13 @@ const ProductDetailPage = () => {
             )}
           </div>
 
-          {/* Delivery & Pincode Checker */}
-          <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 space-y-3">
-            <span className="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-cyan-500" /> Check Delivery & Cash on Delivery in Your Area
-            </span>
-
-            <form onSubmit={handleCheckPin} className="flex gap-2">
-              <input
-                type="text"
-                maxLength="6"
-                value={pinCode}
-                onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 6-Digit PIN Code (e.g. 560038)"
-                className="flex-1 px-3 py-2 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100 focus:outline-none focus:border-cyan-500"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 bg-gray-900 hover:bg-black text-white dark:bg-gray-700 dark:hover:bg-gray-600 rounded-xl text-xs font-semibold transition-colors"
-              >
-                Check
-              </button>
-            </form>
-
-            {pinStatus && (
-              <p
-                className={`text-xs font-semibold ${pinStatus.valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-600'
-                  }`}
-              >
-                {pinStatus.valid ? `✓ Delivery by ${pinStatus.deliveryDate}: ${pinStatus.message}` : pinStatus.message}
-              </p>
-            )}
-
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100 dark:border-gray-700 text-center">
+          {/* Trust Badges */}
+          <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
+            <div className="grid grid-cols-3 gap-2 text-center">
               <div className="space-y-0.5">
                 <Truck className="w-4 h-4 text-gray-400 mx-auto" />
                 <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Free Shipping</p>
-                <p className="text-[9px] text-gray-400">Over ₹499</p>
+                <p className="text-[9px] text-gray-400">On all orders</p>
               </div>
               <div className="space-y-0.5">
                 <RotateCcw className="w-4 h-4 text-gray-400 mx-auto" />
