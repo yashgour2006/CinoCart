@@ -229,17 +229,6 @@ const ProductDetailPage = () => {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 md:pb-12 space-y-8 sm:space-y-12 overflow-x-hidden">
 
-      {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-1.5 text-xs text-gray-400">
-        <Link to="/" className="hover:text-cyan-600">Home</Link>
-        <ChevronRight className="w-3 h-3" />
-        <Link to={`/products?category=${encodeURIComponent(product.category)}`} className="hover:text-cyan-600">
-          {product.category}
-        </Link>
-        <ChevronRight className="w-3 h-3" />
-        <span className="text-gray-800 dark:text-gray-200 truncate max-w-xs">{product.name}</span>
-      </nav>
-
       {/* Main Product Showcase Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
 
