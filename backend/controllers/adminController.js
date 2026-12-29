@@ -5,6 +5,7 @@ import Order from '../models/Order.js';
 import User from '../models/User.js';
 import { getDbStatus } from '../config/db.js';
 import { sendOrderStatusEmail } from '../utils/emailService.js';
+import { sendOrderDeliveredWhatsApp } from '../utils/whatsappService.js';
 import { mockOrders, mockProducts, mockUsers } from '../utils/mockStore.js';
 
 // @desc    Get Admin Dashboard KPI metrics
@@ -293,6 +294,11 @@ export const updateOrderStatus = async (req, res) => {
       sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
         console.error('Status email error:', err.message)
       );
+      if (orderStatus === 'Delivered') {
+        sendOrderDeliveredWhatsApp(updatedOrder).catch((err) =>
+          console.error('Delivered WhatsApp error:', err.message)
+        );
+      }
     }
     res.json({ success: true, data: updatedOrder });
   } catch (error) {
@@ -336,6 +342,11 @@ export const setDeliveryDate = async (req, res) => {
       sendOrderStatusEmail(updatedOrder, updatedOrder.user?.email, orderStatus).catch((err) =>
         console.error('Status email error:', err.message)
       );
+      if (orderStatus === 'Delivered') {
+        sendOrderDeliveredWhatsApp(updatedOrder).catch((err) =>
+          console.error('Delivered WhatsApp error:', err.message)
+        );
+      }
     }
     res.json({ success: true, data: updatedOrder });
   } catch (error) {

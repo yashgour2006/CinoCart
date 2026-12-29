@@ -6,6 +6,7 @@ import Setting from '../models/Setting.js';
 import { getDbStatus } from '../config/db.js';
 import { mockOrders, mockProducts, persistMockStore } from '../utils/mockStore.js';
 import { sendOrderConfirmationEmail } from '../utils/emailService.js';
+import { sendOrderConfirmedWhatsApp } from '../utils/whatsappService.js';
 
 const COUPONS = {
   FIRST100: { type: 'flat', value: 100, minOrder: 299, label: '₹100 Flat OFF' },
@@ -161,6 +162,9 @@ const shippingPrice = 0;
       sendOrderConfirmationEmail(newOrder, req.user?.email).catch((err) =>
         console.error('Async order email error:', err.message)
       );
+      sendOrderConfirmedWhatsApp(newOrder).catch((err) =>
+        console.error('Async order WhatsApp error:', err.message)
+      );
 
       return res.status(201).json({ success: true, data: newOrder });
     }
@@ -280,6 +284,9 @@ const shippingPrice = 0;
     // Trigger confirmation email asynchronously with customer email
     sendOrderConfirmationEmail(savedOrder, req.user?.email).catch((err) =>
       console.error('Async order email error:', err.message)
+    );
+    sendOrderConfirmedWhatsApp(savedOrder).catch((err) =>
+      console.error('Async order WhatsApp error:', err.message)
     );
 
     res.status(201).json({ success: true, data: savedOrder });

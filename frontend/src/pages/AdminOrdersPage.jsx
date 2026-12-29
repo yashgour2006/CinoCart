@@ -410,6 +410,21 @@ const AdminOrdersPage = () => {
                 <p>{selectedOrder.shippingAddress?.houseNumber}, {selectedOrder.shippingAddress?.street}</p>
                 {selectedOrder.shippingAddress?.landmark && <p>Landmark: {selectedOrder.shippingAddress?.landmark}</p>}
                 <p>{selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.state} - {selectedOrder.shippingAddress?.pinCode}</p>
+                {selectedOrder.shippingAddress?.phone && (
+                  <a
+                    href={`https://wa.me/${(() => {
+                      const d = String(selectedOrder.shippingAddress.phone).replace(/\D/g, '');
+                      return d.length === 10 ? `91${d}` : d;
+                    })()}?text=${encodeURIComponent(
+                      `Namaste ${selectedOrder.shippingAddress?.name || 'Customer'} ji! 🙏\nAapke CinoCart order #${selectedOrder.orderId || selectedOrder._id} ke baare mein ek update hai: `
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-sans font-bold text-[11px] transition-colors"
+                  >
+                    <span>💬 WhatsApp Customer</span>
+                  </a>
+                )}
               </div>
             </div>
 
