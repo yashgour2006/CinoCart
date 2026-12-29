@@ -115,7 +115,7 @@ const shippingPrice = 0;
       }
       const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
       const discountPrice = coinsUsed + (calculateCouponDiscount(couponCode, itemsPrice).discount || 0);
-      const coinsEarned = Math.floor(totalPrice / 100) * 5;
+      const coinsEarned = Math.floor(totalPrice / 100) * 2;
 
       // Update user coins
       if (req.user) {
@@ -226,7 +226,7 @@ const shippingPrice = 0;
     }
     const totalPrice = Math.max(0, preCoinTotal - coinsUsed);
     const discountPrice = coinsUsed + (calculateCouponDiscount(couponCode, itemsPrice).discount || 0);
-    const coinsEarned = Math.floor(totalPrice / 100) * 5;
+    const coinsEarned = Math.floor(totalPrice / 100) * 2;
 
     // Coins are now pending until return period ends (7 days after delivery)
     const pendingCoins = coinsEarned;

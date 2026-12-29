@@ -353,7 +353,7 @@ const ProductDetailPage = () => {
             <div className="mt-2.5 p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300 font-medium">
               <span className="text-base">🪙</span>
               <span>
-                Earn <strong>+{Math.floor(displayPrice / 100) * 5} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
+                Earn <strong>+{Math.floor(displayPrice / 100) * 2} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
               </span>
             </div>
 
@@ -436,7 +436,7 @@ const ProductDetailPage = () => {
                   {qty}
                 </span>
                 <button
-                  onClick={() => setQty((q) => Math.min(product.stock || 50, q + 1))}
+                  onClick={() => setQty((q) => Math.min(product.stock || 5, 5, q + 1))}
                   className="px-3 py-1 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm font-bold"
                 >
                   +

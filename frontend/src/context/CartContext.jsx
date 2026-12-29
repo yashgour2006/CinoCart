@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const CartContext = createContext();
 
 // Maximum quantity allowed per product in cart
-const MAX_QTY_PER_PRODUCT = 1;
+const MAX_QTY_PER_PRODUCT = 5;
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
