@@ -19,7 +19,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { formatINR, isValidIndianPhone, isValidPIN, getEstimatedDeliveryDate } from '../utils/formatters';
 
-const CheckoutPage = () => {
+const CheckoutPage = ({ step = 1 }) => {
   const { cartItems, subtotal, shippingCharge, totalAmount, clearCart } = useCart();
   const { user, addAddress } = useAuth();
   const navigate = useNavigate();
@@ -484,6 +484,19 @@ const CheckoutPage = () => {
         </Link>
       </div>
 
+      {/* 2-Step Progress Bar */}
+      <div className="flex items-center gap-3 text-xs font-bold">
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 1 ? 'bg-purple-600 text-white' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}`}>
+          <span>{step === 1 ? '1' : '✓'}</span>
+          <span>Address & Details</span>
+        </div>
+        <div className="h-0.5 w-6 bg-gray-200 dark:bg-gray-700" />
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 2 ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
+          <span>2</span>
+          <span>Payment Method</span>
+        </div>
+      </div>
+
       {/* Error Banner */}
       {errorMessage && (
         <div className="p-4 bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-3 border border-red-200 dark:border-red-800 shadow-sm animate-pulse">
@@ -494,10 +507,28 @@ const CheckoutPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* Left Form: Delivery Address & Payment Method */}
+        {/* Left Form: Delivery Address (Step 1) & Payment Method (Step 2) */}
         <div className="lg:col-span-2 space-y-6">
           
+          {step === 2 && (
+            <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-5 border border-purple-100 dark:border-purple-900/40 shadow-sm flex items-start justify-between gap-4">
+              <div className="space-y-1 text-xs">
+                <p className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-purple-600" /> Delivering to: {shippingAddress.name || 'Customer'}
+                </p>
+                <p className="text-gray-600 dark:text-gray-300">
+                  {shippingAddress.houseNumber}, {shippingAddress.street}, {shippingAddress.city}, {shippingAddress.state} - {shippingAddress.pinCode}
+                </p>
+                <p className="text-gray-500">Phone: {shippingAddress.phone}</p>
+              </div>
+              <Link to="/checkout" className="shrink-0 text-xs font-bold text-purple-600 hover:underline">
+                Change
+              </Link>
+            </div>
+          )}
+
           {/* STEP 1: Delivery Address */}
+          {step === 1 && (
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
@@ -683,8 +714,10 @@ const CheckoutPage = () => {
               </form>
             )}
           </div>
+          )}
 
           {/* STEP 2: Payment Options */}
+          {step === 2 && (
           <div className="bg-white dark:bg-gray-800 rounded-3xl p-6 border border-gray-100 dark:border-gray-700/60 shadow-card space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-cyan-600" /> 2. Payment Method
@@ -767,6 +800,7 @@ const CheckoutPage = () => {
               </div>
             </div>
           </div>
+          )}
         </div>
 
         {/* Right Summary: Order Items & Place Order Button */}
@@ -880,21 +914,47 @@ const CheckoutPage = () => {
               </div>
             )}
 
-            <button
-              onClick={handlePlaceOrder}
-              disabled={loading}
-              className="w-full py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-            >
-              {loading ? (
-                <span>Placing Your Order...</span>
-              ) : (
-                <>
-                  <span>Confirm Order ({paymentMethod === 'COD' ? 'Cash on Delivery' : 'Pay Online'})</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+            {step === 1 ? (
+              <button
+                onClick={() => {
+                  setErrorMessage('');
+                  if (!shippingAddress.name || !shippingAddress.phone || !shippingAddress.houseNumber || !shippingAddress.street || !shippingAddress.city || !shippingAddress.state || !shippingAddress.pinCode) {
+                    setErrorMessage('Please fill in all mandatory delivery address fields (Name, Phone, House/Flat No., Street, City, State, PIN Code) before continuing.');
+                    return;
+                  }
+                  if (!isValidIndianPhone(shippingAddress.phone)) {
+                    setErrorMessage('Please enter a valid 10-digit Indian mobile number.');
+                    return;
+                  }
+                  if (!isValidPIN(shippingAddress.pinCode)) {
+                    setErrorMessage('Please enter a valid 6-digit Indian PIN code.');
+                    return;
+                  }
+                  navigate('/checkout/payment');
+                }}
+                className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition-all"
+              >
+                <span>Continue to Payment</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                onClick={handlePlaceOrder}
+                disabled={loading}
+                className="w-full py-3.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-cyan-600/30 flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+              >
+                {loading ? (
+                  <span>Placing Your Order...</span>
+                ) : (
+                  <>
+                    <span>Confirm Order ({paymentMethod === 'COD' ? 'Cash on Delivery' : 'Pay Online'})</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            )}
           </div>
+          )}
         </div>
       </div>
     </div>

@@ -80,7 +80,15 @@ function App() {
             path="/checkout"
             element={
               <ProtectedRoute>
-                <CheckoutPage />
+                <CheckoutPage step={1} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout/payment"
+            element={
+              <ProtectedRoute>
+                <CheckoutPage step={2} />
               </ProtectedRoute>
             }
           />
