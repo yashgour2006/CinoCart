@@ -245,7 +245,7 @@ const ProductDetailPage = () => {
 
         {/* Left: Product Images Gallery */}
         <div className="space-y-4">
-          <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-purple-50/70 via-white to-violet-50/70 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 border border-purple-100 dark:border-purple-900/40 shadow-lg shadow-purple-500/5">
+          <div className="relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-purple-50/70 via-white to-violet-50/70 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 border-2 border-gray-900 dark:border-gray-600 shadow-lg shadow-purple-500/5">
             <img
               src={images[activeImageIndex] || images[0]}
               alt={product.name}
@@ -330,7 +330,7 @@ const ProductDetailPage = () => {
           </div>
 
           {/* Pricing & Offers Card */}
-          <div className="p-4 sm:p-5 bg-white dark:bg-gray-800/80 rounded-3xl border border-purple-100 dark:border-purple-900/40 shadow-sm space-y-3">
+          <div className="p-4 sm:p-5 bg-white dark:bg-gray-800/80 rounded-3xl border-2 border-gray-900 dark:border-gray-600 shadow-sm space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-baseline gap-2.5">
                 <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
@@ -372,26 +372,6 @@ const ProductDetailPage = () => {
                 </div>
               </div>
               <ChevronRight className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-            </div>
-
-            {/* 4-Column Trust Strip */}
-            <div className="grid grid-cols-4 divide-x divide-purple-100 dark:divide-purple-900/40 pt-2 border-t border-purple-50 dark:border-gray-700/60 text-center">
-              <div className="px-1 flex flex-col items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Secure Payments</span>
-              </div>
-              <div className="px-1 flex flex-col items-center gap-1">
-                <Truck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Fast Delivery</span>
-              </div>
-              <div className="px-1 flex flex-col items-center gap-1">
-                <MessageCircle className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">24×7 Support</span>
-              </div>
-              <div className="px-1 flex flex-col items-center gap-1">
-                <RotateCcw className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Easy Returns</span>
-              </div>
             </div>
 
             {/* Admin Profit Insights Badge (Only visible to admin) */}
@@ -511,7 +491,7 @@ const ProductDetailPage = () => {
           </div>
 
           {/* Trust & Benefits Section */}
-          <div className="p-4 bg-gradient-to-r from-purple-50/70 via-white to-violet-50/70 dark:from-gray-800 dark:to-gray-800 rounded-2xl border border-purple-100 dark:border-purple-900/40 shadow-sm">
+          <div className="p-4 bg-gradient-to-r from-purple-50/70 via-white to-violet-50/70 dark:from-gray-800 dark:to-gray-800 rounded-2xl border-2 border-gray-900 dark:border-gray-600 shadow-sm">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="space-y-1">
                 <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
