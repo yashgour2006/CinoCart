@@ -824,43 +824,6 @@ const CheckoutPage = () => {
               </div>
             )}
 
-            {/* Promo / Coupon Code Box */}
-            <div className="p-3 bg-cyan-50/60 dark:bg-cyan-950/30 rounded-2xl border border-cyan-100 dark:border-cyan-800/50 space-y-2">
-              <form onSubmit={handleApplyCoupon} className="flex gap-2">
-                <input
-                  type="text"
-                  value={couponCode}
-                  onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                  placeholder="Promo code (e.g. FIRST100)"
-                  disabled={!!appliedCoupon}
-                  className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-mono uppercase text-gray-900 dark:text-white focus:outline-none focus:border-cyan-500"
-                />
-                {appliedCoupon ? (
-                  <button
-                    type="button"
-                    onClick={() => { setAppliedCoupon(null); setCouponCode(''); setCouponError(''); }}
-                    className="px-3 py-2 bg-red-100 text-red-700 rounded-xl text-xs font-bold hover:bg-red-200"
-                  >
-                    Remove
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    disabled={applyingCoupon || !couponCode.trim()}
-                    className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold disabled:opacity-50"
-                  >
-                    {applyingCoupon ? '...' : 'Apply'}
-                  </button>
-                )}
-              </form>
-              {couponError && <p className="text-[11px] text-red-600 font-semibold">{couponError}</p>}
-              {appliedCoupon && (
-                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
-                  ✓ {appliedCoupon.code} applied ({appliedCoupon.label})
-                </p>
-              )}
-            </div>
-
             <div className="border-t border-gray-100 dark:border-gray-700 pt-3 space-y-2 text-xs">
               <div className="flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Subtotal</span>
