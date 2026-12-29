@@ -329,36 +329,69 @@ const ProductDetailPage = () => {
             </div>
           </div>
 
-          {/* Pricing Box */}
-          <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-100 dark:border-gray-700/60 space-y-1">
-            <div className="flex items-baseline gap-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
-                {formatINR(displayPrice)}
+          {/* Pricing & Offers Card */}
+          <div className="p-4 sm:p-5 bg-white dark:bg-gray-800/80 rounded-3xl border border-purple-100 dark:border-purple-900/40 shadow-sm space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-2.5">
+                <span className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
+                  {formatINR(displayPrice)}
+                </span>
+                {displayMrp > displayPrice && (
+                  <>
+                    <span className="text-sm text-gray-400 line-through">
+                      {formatINR(displayMrp)}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-[11px] font-bold">
+                      Save {formatINR(displayMrp - displayPrice)} ({Math.round(((displayMrp - displayPrice) / displayMrp) * 100)}%)
+                    </span>
+                  </>
+                )}
+              </div>
+              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white text-[10px] font-bold shadow-sm">
+                <Zap className="w-3 h-3 fill-amber-300 text-amber-300" />
+                <span>Limited Time Offer</span>
               </span>
-              {product.mrp && product.mrp > product.sellingPrice && (
-                <>
-                  <span className="text-sm text-gray-400 line-through">
-                    {formatINR(product.mrp)}
-                  </span>
-                  <span className="text-xs font-bold text-cyan-600">
-                    Save {formatINR(product.mrp - product.sellingPrice)} ({product.discountPercentage}%)
-                  </span>
-                </>
-              )}
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">
-              Inclusive of all taxes • Free delivery on every order
-            </p>
-            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 mt-1">
-              <Truck className="w-3.5 h-3.5" /> Estimated Delivery by {getEstimatedDeliveryDate(7)}
-            </p>
+
+            <div className="space-y-1">
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                Inclusive of all taxes • Free delivery on every order
+              </p>
+              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5" /> Estimated Delivery by {getEstimatedDeliveryDate(7)}
+              </p>
+            </div>
 
             {/* CC Coins Reward Callout */}
-            <div className="mt-2.5 p-2 bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200/60 dark:border-amber-800/60 flex items-center gap-2 text-xs text-amber-800 dark:text-amber-300 font-medium">
-              <span className="text-base">🪙</span>
-              <span>
-                Earn <strong>+{Math.floor(displayPrice / 100) * 2} CC Coins</strong> with this purchase! (1 CC Coin = ₹1 for future orders)
-              </span>
+            <div className="p-2.5 bg-amber-50/90 dark:bg-amber-950/40 rounded-2xl border border-amber-200/70 dark:border-amber-800/60 flex items-center justify-between gap-2 text-xs text-amber-900 dark:text-amber-300">
+              <div className="flex items-center gap-2.5">
+                <span className="text-lg leading-none">🪙</span>
+                <div>
+                  <p className="font-bold">Earn +{Math.floor(displayPrice / 100) * 2} CC Coins with this purchase!</p>
+                  <p className="text-[10px] text-amber-700 dark:text-amber-400">(1 CC Coin = ₹1 for future orders)</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
+            </div>
+
+            {/* 4-Column Trust Strip */}
+            <div className="grid grid-cols-4 divide-x divide-purple-100 dark:divide-purple-900/40 pt-2 border-t border-purple-50 dark:border-gray-700/60 text-center">
+              <div className="px-1 flex flex-col items-center gap-1">
+                <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Secure Payments</span>
+              </div>
+              <div className="px-1 flex flex-col items-center gap-1">
+                <Truck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Fast Delivery</span>
+              </div>
+              <div className="px-1 flex flex-col items-center gap-1">
+                <MessageCircle className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">24×7 Support</span>
+              </div>
+              <div className="px-1 flex flex-col items-center gap-1">
+                <RotateCcw className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 leading-tight">Easy Returns</span>
+              </div>
             </div>
 
             {/* Admin Profit Insights Badge (Only visible to admin) */}
