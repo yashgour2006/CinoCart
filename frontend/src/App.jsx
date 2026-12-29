@@ -165,7 +165,7 @@ function App() {
         </main>
 
       {/* Floating Help & Email Support Widget */}
-      <div className="fixed bottom-5 right-5 z-40">
+      <div className="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40">
         {helpOpen && (
           <div className="mb-3 w-72 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-4 space-y-3 animate-in fade-in duration-150">
             <div className="flex items-center justify-between">
