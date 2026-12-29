@@ -514,12 +514,12 @@ const CheckoutPage = ({ step = 1 }) => {
             <div className="bg-white dark:bg-gray-800 rounded-3xl p-4 sm:p-5 border border-purple-100 dark:border-purple-900/40 shadow-sm flex items-start justify-between gap-4">
               <div className="space-y-1 text-xs">
                 <p className="font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-purple-600" /> Delivering to: {shippingAddress.name || 'Customer'}
+                  <MapPin className="w-3.5 h-3.5 text-purple-600" /> Delivering to: {addressData.name || 'Customer'}
                 </p>
                 <p className="text-gray-600 dark:text-gray-300">
-                  {shippingAddress.houseNumber}, {shippingAddress.street}, {shippingAddress.city}, {shippingAddress.state} - {shippingAddress.pinCode}
+                  {addressData.houseNumber}, {addressData.street}, {addressData.city}, {addressData.state} - {addressData.pinCode}
                 </p>
-                <p className="text-gray-500">Phone: {shippingAddress.phone}</p>
+                <p className="text-gray-500">Phone: {addressData.phone}</p>
               </div>
               <Link to="/checkout" className="shrink-0 text-xs font-bold text-purple-600 hover:underline">
                 Change
@@ -918,18 +918,19 @@ const CheckoutPage = ({ step = 1 }) => {
               <button
                 onClick={() => {
                   setErrorMessage('');
-                  if (!shippingAddress.name || !shippingAddress.phone || !shippingAddress.houseNumber || !shippingAddress.street || !shippingAddress.city || !shippingAddress.state || !shippingAddress.pinCode) {
+                  if (!addressData.name || !addressData.phone || !addressData.houseNumber || !addressData.street || !addressData.city || !addressData.state || !addressData.pinCode) {
                     setErrorMessage('Please fill in all mandatory delivery address fields (Name, Phone, House/Flat No., Street, City, State, PIN Code) before continuing.');
                     return;
                   }
-                  if (!isValidIndianPhone(shippingAddress.phone)) {
+                  if (!isValidIndianPhone(addressData.phone)) {
                     setErrorMessage('Please enter a valid 10-digit Indian mobile number.');
                     return;
                   }
-                  if (!isValidPIN(shippingAddress.pinCode)) {
+                  if (!isValidPIN(addressData.pinCode)) {
                     setErrorMessage('Please enter a valid 6-digit Indian PIN code.');
                     return;
                   }
+                  sessionStorage.setItem('cinocart_checkout_address', JSON.stringify(addressData));
                   navigate('/checkout/payment');
                 }}
                 className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition-all"
@@ -954,7 +955,6 @@ const CheckoutPage = ({ step = 1 }) => {
               </button>
             )}
           </div>
-          )}
         </div>
       </div>
     </div>
