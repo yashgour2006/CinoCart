@@ -16,7 +16,8 @@ import {
   ChevronRight,
   MapPin,
   ExternalLink,
-  MessageSquarePlus
+  MessageSquarePlus,
+  MessageCircle
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
