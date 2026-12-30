@@ -9,7 +9,10 @@ import {
   Star,
   ArrowRight,
   Flame,
-  CheckCircle2
+  CheckCircle2,
+  Rocket,
+  Truck,
+  Headphones
 } from 'lucide-react';
 import HeroBanner from '../components/HeroBanner';
 import CategoryPills from '../components/CategoryPills';
@@ -50,10 +53,54 @@ const HomePage = () => {
     fetchCurated();
   }, []);
 
+  const heroProducts = Array.from(
+    new Map(
+      [...curated.featured, ...curated.trending, ...curated.bestSellers, ...curated.newArrivals]
+        .filter((p) => p && p._id)
+        .map((p) => [p._id, p])
+    ).values()
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-10 sm:space-y-14">
-      {/* Hero Banner Carousel */}
-      <HeroBanner />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-8 sm:space-y-12 overflow-x-hidden">
+      {/* Hero Banner Carousel (Actual Store Products) */}
+      <HeroBanner products={heroProducts} />
+
+      {/* Explore Gadgets CTA Button */}
+      <div className="flex justify-center">
+        <Link
+          to="/products?category=Electronics%20%26%20Gadgets"
+          className="w-full sm:w-auto min-w-[280px] flex items-center justify-between gap-4 px-6 py-3.5 bg-white dark:bg-gray-900 border-2 border-blue-600 rounded-2xl shadow-md shadow-blue-600/10 hover:shadow-lg hover:bg-blue-50/50 dark:hover:bg-gray-800 transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <Rocket className="w-5 h-5 text-blue-600 group-hover:translate-x-0.5 transition-transform" />
+            <span className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+              Explore Gadgets
+            </span>
+          </div>
+          <span className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-1 transition-transform">
+            <ArrowRight className="w-4 h-4" />
+          </span>
+        </Link>
+      </div>
+
+      {/* Trust & Benefits Glassmorphism Bar */}
+      <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border border-blue-100 dark:border-blue-900/40 rounded-2xl p-4 shadow-sm">
+        <div className="grid grid-cols-3 divide-x divide-blue-100 dark:divide-blue-900/40 text-center">
+          <div className="px-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-200">100% Trusted</span>
+          </div>
+          <div className="px-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+            <Truck className="w-5 h-5 text-cyan-600 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-200">Fast Delivery</span>
+          </div>
+          <div className="px-2 flex flex-col sm:flex-row items-center justify-center gap-2">
+            <Headphones className="w-5 h-5 text-blue-600 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-gray-200">24/7 Support</span>
+          </div>
+        </div>
+      </div>
 
       {/* Category Pills Navigation */}
       <CategoryPills />
