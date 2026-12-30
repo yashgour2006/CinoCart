@@ -499,8 +499,8 @@ const ProductDetailPage = () => {
               </div>
               <div className="space-y-1">
                 <RotateCcw className="w-4 h-4 text-purple-600 dark:text-purple-400 mx-auto" />
-                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">Easy Returns</p>
-                <p className="text-[9px] text-gray-500">7-Day Window</p>
+                <p className="text-[10px] font-bold text-gray-800 dark:text-gray-200">{product.returnPolicy || '7 Days Return'}</p>
+                <p className="text-[9px] text-gray-500">{product.returnPolicy === 'No Returns' ? 'Final Sale' : '7-Day Window'}</p>
               </div>
             </div>
           </div>

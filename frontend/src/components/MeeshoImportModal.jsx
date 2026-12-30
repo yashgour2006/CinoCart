@@ -34,6 +34,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
     variants: [],
     colors: 'Standard',
     shippingCharge: 0,
+    returnPolicy: '7 Days Return',
     isTrending: false,
     isBestSeller: false
   });
@@ -151,6 +152,7 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
         stock: Number(formData.stock) || 50,
         sizes: formData.sizes.split(',').map((s) => s.trim()).filter(Boolean),
         colors: formData.colors.split(',').map((c) => c.trim()).filter(Boolean),
+        returnPolicy: formData.returnPolicy || '7 Days Return',
         isTrending: formData.isTrending,
         isBestSeller: formData.isBestSeller
       };
@@ -655,6 +657,19 @@ const ProductImportModal = ({ isOpen, onClose, onProductCreated }) => {
                   placeholder="Red, Blue, Black"
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Return Policy</label>
+                <select
+                  value={formData.returnPolicy || '7 Days Return'}
+                  onChange={(e) => setFormData({ ...formData, returnPolicy: e.target.value })}
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                >
+                  <option value="7 Days Return">7 Days Return</option>
+                  <option value="7 Days Replacement">7 Days Replacement</option>
+                  <option value="No Returns">No Returns</option>
+                </select>
               </div>
 
               <div className="flex items-center gap-4">

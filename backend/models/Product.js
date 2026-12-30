@@ -113,6 +113,11 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    returnPolicy: {
+      type: String,
+      enum: ['7 Days Return', '7 Days Replacement', 'No Returns'],
+      default: '7 Days Return'
+    },
     isFeatured: {
       type: Boolean,
       default: false

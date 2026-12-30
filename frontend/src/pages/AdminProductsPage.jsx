@@ -102,6 +102,7 @@ const AdminProductsPage = () => {
       meeshoUrl: prod.meeshoUrl || '',
       meeshoProductId: prod.meeshoProductId || '',
       sku: prod.sku,
+      returnPolicy: prod.returnPolicy || '7 Days Return',
       isFeatured: prod.isFeatured,
       isTrending: prod.isTrending,
       isBestSeller: prod.isBestSeller,
@@ -646,6 +647,19 @@ const AdminProductsPage = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1">Return Policy</label>
+                <select
+                  value={editForm.returnPolicy || '7 Days Return'}
+                  onChange={(e) => setEditForm({ ...editForm, returnPolicy: e.target.value })}
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs text-gray-900 dark:text-gray-100"
+                >
+                  <option value="7 Days Return">7 Days Return</option>
+                  <option value="7 Days Replacement">7 Days Replacement</option>
+                  <option value="No Returns">No Returns</option>
+                </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-700">
