@@ -65,7 +65,7 @@ const HeroBanner = ({ products = [] }) => {
               <ArrowRight className="w-4 h-4 text-cyan-600" />
             </Link>
             <span className="text-[11px] text-emerald-300 font-semibold flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4" /> 7-Day Easy Returns
+              <ShieldCheck className="w-4 h-4" /> {activeProduct?.returnPolicy || '7 Days Return'}
             </span>
           </div>
         </div>
