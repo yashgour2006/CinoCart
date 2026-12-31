@@ -44,7 +44,7 @@ const ProductCard = ({ product }) => {
 
         {/* Discount Badge */}
         {product.discountPercentage > 0 && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-cyan-600 text-white text-[11px] font-bold rounded-lg shadow-sm">
+          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-yellow-400 text-gray-950 text-[11px] font-extrabold rounded-lg shadow-sm">
             {product.discountPercentage}% OFF
           </span>
         )}
@@ -60,11 +60,11 @@ const ProductCard = ({ product }) => {
         <button
           onClick={handleWishlistToggle}
           aria-label="Wishlist"
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-500 hover:text-cyan-600 transition-colors"
+          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-md flex items-center justify-center text-gray-500 hover:text-yellow-500 transition-colors"
         >
           <Heart
             className={`w-4 h-4 transition-transform active:scale-125 ${
-              isWishlisted ? 'fill-cyan-600 text-cyan-600' : ''
+              isWishlisted ? 'fill-yellow-400 text-yellow-500' : ''
             }`}
           />
         </button>
@@ -74,13 +74,13 @@ const ProductCard = ({ product }) => {
       <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
           {/* Category */}
-          <p className="text-[11px] font-medium text-cyan-600 dark:text-cyan-400 uppercase tracking-wide">
+          <p className="text-[11px] font-semibold text-yellow-600 dark:text-yellow-400 uppercase tracking-wide">
             {product.category}
           </p>
 
           {/* Title */}
           <Link to={`/product/${product.slug || product._id}`}>
-            <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-cyan-600 dark:hover:text-cyan-400 line-clamp-2 mt-1 leading-snug">
+            <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-yellow-600 dark:hover:text-yellow-400 line-clamp-2 mt-1 leading-snug">
               {product.name}
             </h3>
           </Link>
@@ -131,7 +131,7 @@ const ProductCard = ({ product }) => {
           {/* Quick Add Button */}
           <button
             onClick={handleQuickAdd}
-            className="w-full mt-3 py-2 px-3 bg-cyan-50 hover:bg-cyan-600 text-cyan-600 hover:text-white dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-600 dark:hover:text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-sm group-hover:bg-cyan-600 group-hover:text-white"
+            className="w-full mt-3 py-2 px-3 bg-gray-950 hover:bg-yellow-400 text-yellow-400 hover:text-gray-950 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm"
           >
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>Add to Cart</span>
