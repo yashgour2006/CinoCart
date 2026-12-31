@@ -84,11 +84,6 @@ const HeroBanner = ({ products = [] }) => {
                 crossOrigin="anonymous"
                 className="w-full h-full object-contain rounded-2xl bg-white/95 p-2 group-hover:scale-105 transition-transform duration-500"
               />
-              {activeProduct.discountPercentage > 0 && (
-                <span className="absolute top-5 left-5 px-2.5 py-1 rounded-lg bg-cyan-500 text-slate-950 text-[10px] font-black shadow-md">
-                  {activeProduct.discountPercentage}% OFF
-                </span>
-              )}
             </Link>
           ) : (
             <div className="aspect-square rounded-3xl bg-white/10 border border-white/15 animate-pulse" />

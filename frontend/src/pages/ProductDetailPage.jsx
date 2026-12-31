@@ -242,11 +242,6 @@ const ProductDetailPage = () => {
               onClick={() => setLightboxOpen(true)}
               className="w-full h-full object-contain p-3 transition-all duration-300 cursor-zoom-in"
             />
-            {product.discountPercentage > 0 && (
-              <span className="absolute top-4 left-4 px-3 py-1 bg-yellow-400 text-gray-950 text-xs font-extrabold rounded-xl shadow-md">
-                {product.discountPercentage}% OFF
-              </span>
-            )}
             <button
               onClick={() => toggleWishlist(product._id)}
               className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 dark:bg-gray-800/90 shadow-md flex items-center justify-center text-gray-500 hover:text-cyan-600 transition-colors"
