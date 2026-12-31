@@ -42,13 +42,6 @@ const ProductCard = ({ product }) => {
           />
         </Link>
 
-        {/* Discount Badge */}
-        {product.discountPercentage > 0 && (
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-yellow-400 text-gray-950 text-[11px] font-extrabold rounded-lg shadow-sm">
-            {product.discountPercentage}% OFF
-          </span>
-        )}
-
         {/* Trending / BestSeller Badge */}
         {product.isTrending && (
           <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 bg-amber-500 text-white text-[10px] font-bold rounded-md shadow-sm flex items-center gap-1">
