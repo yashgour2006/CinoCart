@@ -274,10 +274,7 @@ const ProductDetailPage = () => {
         {/* Right: Product Details & Purchase Actions */}
         <div className="space-y-6">
           <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-block px-2.5 py-1 rounded-md bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 text-xs font-bold uppercase tracking-wider">
-                {product.category}
-              </span>
+            <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={handleShareProduct}

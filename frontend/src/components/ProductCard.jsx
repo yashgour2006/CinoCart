@@ -66,11 +66,6 @@ const ProductCard = ({ product }) => {
       {/* Product Details */}
       <div className="p-3.5 sm:p-4 flex flex-col flex-1 justify-between">
         <div>
-          {/* Category */}
-          <p className="text-[11px] font-semibold text-yellow-600 dark:text-yellow-400 uppercase tracking-wide">
-            {product.category}
-          </p>
-
           {/* Title */}
           <Link to={`/product/${product.slug || product._id}`}>
             <h3 className="text-xs sm:text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-yellow-600 dark:hover:text-yellow-400 line-clamp-2 mt-1 leading-snug">
