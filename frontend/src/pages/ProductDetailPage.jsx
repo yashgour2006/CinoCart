@@ -301,9 +301,7 @@ const ProductDetailPage = () => {
                     {reviews.length || product.numReviews} Verified Reviews
                   </span>
                 </>
-              ) : (
-                <span className="text-xs text-gray-400 italic">No reviews yet</span>
-              )}
+              ) : null}
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> 100% In Stock
               </span>

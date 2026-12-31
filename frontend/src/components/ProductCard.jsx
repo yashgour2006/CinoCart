@@ -84,7 +84,7 @@ const ProductCard = ({ product }) => {
             </div>
           ) : (
             <div className="flex items-center gap-1 mt-1.5">
-              <span className="text-[10px] text-gray-400 italic">No reviews yet</span>
+              <span className="text-[10px] text-gray-400 italic"></span>
             </div>
           )}
         </div>
