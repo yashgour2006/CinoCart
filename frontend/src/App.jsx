@@ -205,7 +205,7 @@ function App() {
         )}
         <button
           onClick={() => setHelpOpen(!helpOpen)}
-          className="px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white rounded-full shadow-lg shadow-cyan-600/30 text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105"
+          className="px-4 py-2.5 bg-gray-950 hover:bg-black text-yellow-400 border border-yellow-400/40 rounded-full shadow-lg shadow-black/25 text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105"
         >
           <HelpCircle className="w-4 h-4" />
           <span>Need Help?</span>

@@ -486,12 +486,12 @@ const CheckoutPage = ({ step = 1 }) => {
 
       {/* 2-Step Progress Bar */}
       <div className="flex items-center gap-3 text-xs font-bold">
-        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 1 ? 'bg-purple-600 text-white' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}`}>
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 1 ? 'bg-gray-950 text-yellow-400' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}`}>
           <span>{step === 1 ? '1' : '✓'}</span>
           <span>Address & Details</span>
         </div>
         <div className="h-0.5 w-6 bg-gray-200 dark:bg-gray-700" />
-        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 2 ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
+        <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${step === 2 ? 'bg-gray-950 text-yellow-400' : 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400'}`}>
           <span>2</span>
           <span>Payment Method</span>
         </div>
@@ -936,7 +936,7 @@ const CheckoutPage = ({ step = 1 }) => {
                   }
                   navigate('/checkout/payment');
                 }}
-                className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold shadow-lg shadow-purple-600/30 flex items-center justify-center gap-2 transition-all"
+                className="w-full py-3.5 bg-yellow-400 hover:bg-yellow-500 text-gray-950 rounded-2xl text-xs sm:text-sm font-extrabold shadow-lg shadow-yellow-400/30 flex items-center justify-center gap-2 transition-all"
               >
                 <span>Continue to Payment</span>
                 <ArrowRight className="w-4 h-4" />

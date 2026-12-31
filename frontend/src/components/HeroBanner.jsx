@@ -19,16 +19,16 @@ const HeroBanner = ({ products = [] }) => {
   const activeProduct = slideProducts[currentSlide % Math.max(1, slideProducts.length)];
 
   return (
-    <div className="relative overflow-hidden rounded-3xl my-4 sm:my-6 shadow-2xl shadow-blue-950/30 border border-cyan-400/20 bg-gradient-to-br from-slate-950 via-blue-950 to-cyan-900 text-white">
-      {/* Subtle Cyan Ambient Glow */}
-      <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-blue-500/20 blur-3xl" />
+    <div className="relative overflow-hidden rounded-3xl my-4 sm:my-6 shadow-2xl shadow-black/30 border border-yellow-400/30 bg-gradient-to-br from-black via-gray-950 to-neutral-900 text-white">
+      {/* Subtle Yellow Ambient Glow */}
+      <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-yellow-400/15 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-400/10 blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-8 sm:py-12 lg:py-14 flex flex-col md:flex-row items-center justify-between gap-8">
         {/* Left Content */}
         <div className="flex-1 space-y-4 text-center md:text-left z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 backdrop-blur-md text-[11px] font-bold tracking-wider uppercase text-cyan-300">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/40 backdrop-blur-md text-[11px] font-bold tracking-wider uppercase text-yellow-300">
+            <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
             <span>{activeProduct?.category || 'FEATURED STORE PICK'}</span>
           </div>
 
@@ -58,11 +58,11 @@ const HeroBanner = ({ products = [] }) => {
           <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
             <Link
               to={activeProduct ? `/product/${activeProduct.slug || activeProduct._id}` : '/products'}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-slate-950 hover:bg-cyan-50 text-xs sm:text-sm font-bold shadow-lg shadow-black/20 hover:scale-[1.02] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-yellow-400 text-gray-950 hover:bg-yellow-300 text-xs sm:text-sm font-extrabold shadow-lg shadow-yellow-400/25 hover:scale-[1.02] transition-all"
             >
-              <Zap className="w-4 h-4 text-blue-600 fill-blue-600" />
+              <Zap className="w-4 h-4 text-gray-950 fill-gray-950" />
               <span>{activeProduct ? 'Shop Now' : 'Browse Products'}</span>
-              <ArrowRight className="w-4 h-4 text-cyan-600" />
+              <ArrowRight className="w-4 h-4 text-gray-950" />
             </Link>
             <span className="text-[11px] text-emerald-300 font-semibold flex items-center gap-1">
               <ShieldCheck className="w-4 h-4" /> {activeProduct?.returnPolicy || '7 Days Return'}
@@ -105,7 +105,7 @@ const HeroBanner = ({ products = [] }) => {
               onClick={() => setCurrentSlide(idx)}
               aria-label={`Slide ${idx + 1}`}
               className={`h-2 rounded-full transition-all duration-300 ${
-                idx === currentSlide ? 'w-7 bg-cyan-400' : 'w-2 bg-white/30 hover:bg-white/50'
+                idx === currentSlide ? 'w-7 bg-yellow-400' : 'w-2 bg-white/30 hover:bg-white/50'
               }`}
             />
           ))}

@@ -243,7 +243,7 @@ const ProductDetailPage = () => {
               className="w-full h-full object-contain p-3 transition-all duration-300 cursor-zoom-in"
             />
             {product.discountPercentage > 0 && (
-              <span className="absolute top-4 left-4 px-3 py-1 bg-gradient-to-r from-purple-600 to-violet-600 text-white text-xs font-bold rounded-xl shadow-md shadow-purple-600/25">
+              <span className="absolute top-4 left-4 px-3 py-1 bg-yellow-400 text-gray-950 text-xs font-extrabold rounded-xl shadow-md">
                 {product.discountPercentage}% OFF
               </span>
             )}
@@ -336,8 +336,8 @@ const ProductDetailPage = () => {
                   </>
                 )}
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 text-white text-[10px] font-bold shadow-sm">
-                <Zap className="w-3 h-3 fill-amber-300 text-amber-300" />
+              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gray-950 text-yellow-400 text-[10px] font-bold shadow-sm">
+                <Zap className="w-3 h-3 fill-yellow-400 text-yellow-400" />
                 <span>Limited Time Offer</span>
               </span>
             </div>
@@ -453,17 +453,17 @@ const ProductDetailPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <button
                 onClick={handleAddToCart}
-                className="py-3 px-4 bg-purple-50 hover:bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-950/70 border border-purple-200/70 dark:border-purple-800/50 rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
+                className="py-3 px-4 bg-gray-950 hover:bg-black text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-sm"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4 text-yellow-400" />
                 <span>Add to Cart</span>
               </button>
 
               <button
                 onClick={handleBuyNow}
-                className="py-3 px-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-purple-600/30"
+                className="py-3 px-4 bg-yellow-400 hover:bg-yellow-500 text-gray-950 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all shadow-md shadow-yellow-400/30"
               >
-                <Zap className="w-4 h-4 fill-white" />
+                <Zap className="w-4 h-4 fill-gray-950" />
                 <span>Buy Now</span>
               </button>
             </div>
@@ -756,16 +756,16 @@ const ProductDetailPage = () => {
           </div>
           <button
             onClick={handleAddToCart}
-            className="flex-1 py-2.5 px-3 bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
+            className="flex-1 py-2.5 px-3 bg-gray-950 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-3.5 h-3.5 text-yellow-400" />
             <span>Add to Cart</span>
           </button>
           <button
             onClick={handleBuyNow}
-            className="flex-1 py-2.5 px-3 bg-gradient-to-r from-purple-600 to-violet-600 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/25"
+            className="flex-1 py-2.5 px-3 bg-yellow-400 text-gray-950 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md shadow-yellow-400/25"
           >
-            <Zap className="w-3.5 h-3.5 fill-white" />
+            <Zap className="w-3.5 h-3.5 fill-gray-950" />
             <span>Buy Now</span>
           </button>
         </div>
