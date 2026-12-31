@@ -171,46 +171,6 @@ function App() {
 <Route path="*" element={<Navigate to="/" replace />} />
 </Routes>
         </main>
-
-      {/* Floating Help & Email Support Widget */}
-      <div className="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40">
-        {helpOpen && (
-          <div className="mb-3 w-72 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-100 dark:border-gray-700 p-4 space-y-3 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider">
-                CinoCart Help & Support
-              </h4>
-              <button onClick={() => setHelpOpen(false)} className="text-gray-400 hover:text-gray-600">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Have a question about an order, return, or product? Email us anytime:
-            </p>
-            <a
-              href="mailto:cinocart@gmail.com?subject=CinoCart%20Support%20Request"
-              className="w-full py-2.5 px-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors"
-            >
-              <Mail className="w-4 h-4" />
-              <span>cinocart@gmail.com</span>
-            </a>
-            <Link
-              to="/contact"
-              onClick={() => setHelpOpen(false)}
-              className="block text-center text-[11px] font-semibold text-cyan-600 hover:underline"
-            >
-              Visit Contact & Policy Page →
-            </Link>
-          </div>
-        )}
-        <button
-          onClick={() => setHelpOpen(!helpOpen)}
-          className="px-4 py-2.5 bg-gray-950 hover:bg-black text-yellow-400 border border-yellow-400/40 rounded-full shadow-lg shadow-black/25 text-xs font-bold flex items-center gap-2 transition-transform hover:scale-105"
-        >
-          <HelpCircle className="w-4 h-4" />
-          <span>Need Help?</span>
-        </button>
-      </div>
       </div>
     </div>
   );
