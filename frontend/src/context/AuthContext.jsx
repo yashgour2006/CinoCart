@@ -129,6 +129,7 @@ export const AuthProvider = ({ children }) => {
       if (res.data?.success) {
         const userData = res.data.data;
         setUser(userData);
+        localStorage.setItem('desiDeals_user', JSON.stringify(userData));
         return { success: true, user: userData };
       }
       return { success: false, message: res.data?.message || 'Google login failed' };
